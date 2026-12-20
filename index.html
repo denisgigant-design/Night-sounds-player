@@ -1,0 +1,1724 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Night Sounds">
+<link rel="icon" href="data:,">
+<title>Sleep Player</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0;color:#e8e2d8;overflow:hidden;
+    font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",sans-serif;
+    background:#000;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+
+    /* ---- chrome finish palettes (silver default) ---- */
+    --m-hi:#dde4e9; --m-light:#bfc9d1; --m-mid:#7c8892; --m-dark:#49545d; --m-deep:#21292f;
+    --f0:#d5dce1; --f1:#b7c1c9; --f2:#94a2ab; --f3:#6f7d87; --f-line:#2a333b;
+    --etch:#2b343c; --etch-hi:rgba(255,255,255,.72); --etch-lo:rgba(10,16,22,.45);
+    --well-hi:#97a4ae; --well-mid:#3a434b; --well-lo:#141a1f;
+    --track:#1c242c;
+  }
+  body[data-theme="red"]{
+    --m-hi:#f6e3e4; --m-light:#f0a8ae; --m-mid:#d61f30; --m-dark:#8f0f1e; --m-deep:#2b0a0e;
+    --f0:#f3d9db; --f1:#e59aa1; --f2:#cf6b72; --f3:#b91c2c; --f-line:#381016;
+    --etch:#42060f; --etch-hi:rgba(255,240,240,.68); --etch-lo:rgba(46,3,9,.45);
+    --well-hi:#c07a81; --well-mid:#57161d; --well-lo:#1c0a0d;
+    --track:#4d0a12;
+  }
+  body[data-theme="blue"]{
+    --m-hi:#e6eef8; --m-light:#a9c8f2; --m-mid:#2f6fd0; --m-dark:#173f7a; --m-deep:#0d1c2e;
+    --f0:#dfeaf8; --f1:#a9c8f2; --f2:#7aa7dd; --f3:#2b5ea8; --f-line:#16283c;
+    --etch:#122f52; --etch-hi:rgba(235,246,255,.7); --etch-lo:rgba(4,20,44,.45);
+    --well-hi:#7d9fbe; --well-mid:#223d5c; --well-lo:#0c1826;
+    --track:#122f57;
+  }
+  body[data-theme="black"]{
+    --m-hi:#cdd5db; --m-light:#98a2aa; --m-mid:#454d54; --m-dark:#171b1f; --m-deep:#060809;
+    --f0:#8f99a2; --f1:#525b63; --f2:#272e35; --f3:#12161a; --f-line:#050708;
+    --etch:#dde4ea; --etch-hi:rgba(0,0,0,.8); --etch-lo:rgba(255,255,255,.28);
+    --well-hi:#626c75; --well-mid:#1c2025; --well-lo:#050708;
+    --track:#05070a;
+  }
+
+  body[data-theme="violet"]{
+    --m-hi:#f1e8ff; --m-light:#cdb2f5; --m-mid:#7c3aed; --m-dark:#3b1470; --m-deep:#170833;
+    --f0:#eadffc; --f1:#c9aef2; --f2:#9a6fe0; --f3:#6d28c9; --f-line:#2a0a52;
+    --etch:#2a0a52; --etch-hi:rgba(246,238,255,.7); --etch-lo:rgba(30,5,70,.45);
+    --well-hi:#a87fe0; --well-mid:#3d1778; --well-lo:#15062e;
+    --track:#34106e;
+  }
+  body[data-theme="teal"]{
+    --m-hi:#e2f8f3; --m-light:#a7e8da; --m-mid:#0d9488; --m-dark:#065f56; --m-deep:#032e2a;
+    --f0:#dcf3ee; --f1:#a9ded2; --f2:#5fb8a8; --f3:#0f766e; --f-line:#043f39;
+    --etch:#043f39; --etch-hi:rgba(235,255,250,.7); --etch-lo:rgba(2,50,45,.45);
+    --well-hi:#6fc4b4; --well-mid:#0a5a50; --well-lo:#032723;
+    --track:#064e46;
+  }
+  body[data-theme="gold"]{
+    --m-hi:#fff3d6; --m-light:#f5d98b; --m-mid:#d99a16; --m-dark:#8a5a00; --m-deep:#3a2500;
+    --f0:#fbeecb; --f1:#f0d48a; --f2:#dfae3e; --f3:#b97e0a; --f-line:#5c3d00;
+    --etch:#4a3000; --etch-hi:rgba(255,248,225,.72); --etch-lo:rgba(74,48,0,.45);
+    --well-hi:#e3bc5e; --well-mid:#7d5200; --well-lo:#2c1c00;
+    --track:#6b4700;
+  }
+  body[data-theme="rose"]{
+    --m-hi:#ffe6f0; --m-light:#f9b8d0; --m-mid:#ec4899; --m-dark:#9d174d; --m-deep:#3d0a20;
+    --f0:#fde2ee; --f1:#f7bcd4; --f2:#f07fb0; --f3:#db2777; --f-line:#5e1030;
+    --etch:#5e1030; --etch-hi:rgba(255,240,247,.7); --etch-lo:rgba(80,8,40,.45);
+    --well-hi:#ef93ba; --well-mid:#8c1547; --well-lo:#2c0716;
+    --track:#7c123f;
+  }
+
+  #app{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;padding:7px 0}
+
+  /* ================= the player, straight-on, full height ================= */
+  #stage{flex:none;container-type:inline-size;
+    width:min(97.5vw,478px,calc((100dvh - 14px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))*0.4673))}
+  #device{position:relative;width:100%;
+    aspect-ratio:100/214;border-radius:10cqw;
+    padding:6.2cqw 6cqw 4.6cqw;
+    display:flex;flex-direction:column;
+    background:
+      linear-gradient(90deg,rgba(255,255,255,.52),transparent 5%,transparent 94%,rgba(0,0,0,.65)),
+      linear-gradient(180deg,rgba(255,255,255,.48),transparent 9%,transparent 91%,rgba(0,0,0,.55)),
+      linear-gradient(102deg,var(--f0) 0 7%,var(--f1) 13%,var(--f3) 24%,var(--f-line) 32%,var(--m-hi) 34%,
+        var(--f2) 43%,var(--m-dark) 57%,var(--f-line) 67%,var(--m-hi) 69%,var(--f2) 79%,var(--f3) 90%,var(--f0) 100%);
+    box-shadow:
+      0 42px 80px rgba(0,0,0,.82),0 10px 26px rgba(0,0,0,.65),
+      inset 0 1.2cqw 1.6cqw rgba(255,255,255,.55),
+      inset 0 -2.4cqw 3.4cqw rgba(0,0,0,.6),
+      inset 1.4cqw 0 2.2cqw rgba(255,255,255,.36),
+      inset -1.6cqw 0 2.6cqw rgba(0,0,0,.55);
+    transition:background .5s}
+  /* face plate */
+  #device::before{content:"";position:absolute;inset:2.6cqw;border-radius:8cqw;pointer-events:none;
+    background:
+      radial-gradient(ellipse 60% 26% at 4% 88%,rgba(6,10,14,.22),transparent 70%),
+      radial-gradient(ellipse 55% 22% at 98% 44%,rgba(6,10,14,.18),transparent 70%),
+      linear-gradient(90deg,rgba(6,10,14,.55) 0%,rgba(255,255,255,.5) 2.2%,transparent 6.5%,
+        transparent 93.5%,rgba(255,255,255,.46) 97.8%,rgba(6,10,14,.6) 100%),
+      linear-gradient(180deg,transparent 0 22.4%,var(--f-line) 22.9% 23.6%,rgba(255,255,255,.52) 24% 24.7%,
+        transparent 25.2% 82.6%,var(--f-line) 83.1% 83.9%,rgba(255,255,255,.5) 84.3% 85%,transparent 85.5%),
+      linear-gradient(180deg,var(--f0) 0%,var(--f1) 8%,var(--f2) 16%,var(--f3) 27%,var(--f2) 36%,
+        var(--f1) 45%,var(--f3) 55%,var(--f2) 64%,var(--f3) 73%,var(--f2) 82%,var(--f3) 91%,
+        var(--f1) 97%,var(--f0) 100%);
+    box-shadow:inset 0 0 0 .5cqw color-mix(in srgb,var(--m-deep) 70%,transparent),
+      inset 0 1.2cqw 1.8cqw rgba(255,255,255,.52),
+      inset 0 -1.8cqw 2.6cqw rgba(0,0,0,.45),
+      inset 1.2cqw 0 1.8cqw rgba(255,255,255,.55),
+      inset -1.2cqw 0 1.8cqw rgba(0,0,0,.35)}
+  .screw{position:absolute;width:3.1cqw;aspect-ratio:1;border-radius:50%;z-index:3;
+    background:
+      radial-gradient(circle at 32% 24%,#dde4e9 0 12%,rgba(255,255,255,0) 44%),
+      conic-gradient(from 212deg,var(--m-hi) 0deg 20deg,var(--m-deep) 34deg 48deg,var(--m-light) 62deg 104deg,var(--m-dark) 116deg 136deg,#dde4e9 144deg 156deg,var(--m-mid) 168deg 210deg,var(--m-deep) 222deg 236deg,var(--m-light) 250deg 304deg,var(--m-dark) 316deg 336deg,var(--m-hi) 348deg 360deg);
+    box-shadow:inset 0 -.4cqw .7cqw rgba(0,0,0,.6),0 .3cqw .6cqw rgba(255,255,255,.4)}
+  .screw::after{content:"";position:absolute;left:14%;right:14%;top:46%;height:9%;border-radius:2px;
+    background:color-mix(in srgb,var(--m-deep) 80%,black);transform:rotate(var(--r,38deg))}
+  .screw.tl{left:3.4cqw;top:3.4cqw;--r:24deg}.screw.tr{right:3.4cqw;top:3.4cqw;--r:71deg}
+  .screw.bl{left:3.4cqw;bottom:3.4cqw;--r:112deg}.screw.br{right:3.4cqw;bottom:3.4cqw;--r:53deg}
+
+  .etched{color:var(--etch);font-weight:650;letter-spacing:.14em;
+    text-shadow:0 .38cqw .18cqw var(--etch-hi),0 -.26cqw .34cqw var(--etch-lo)}
+
+  /* ---------- screen (dark / light) — brightest element on the player, no glass reflection ---------- */
+  #screen{position:relative;z-index:2;width:100%;aspect-ratio:88/47;border:0;cursor:pointer;
+    border-radius:4.6cqw;padding:0;text-align:left;overflow:hidden;flex:none;
+    --scr-ink:#f4f9ff; --scr-dim:#c2dcff; --scr-track:#23406e; --scr-bezel:#0c1118;
+    --scr-chip:rgba(120,180,255,.10); --scr-chip-line:rgba(150,200,255,.28);
+    background:
+      radial-gradient(ellipse 55% 90% at 6% 0%,rgba(255,176,66,.20),transparent 62%),
+      radial-gradient(ellipse 55% 95% at 98% 8%,rgba(86,170,255,.26),transparent 64%),
+      radial-gradient(ellipse 60% 90% at 88% 108%,rgba(168,110,255,.24),transparent 64%),
+      radial-gradient(ellipse 55% 85% at 18% 112%,rgba(47,216,200,.20),transparent 62%),
+      linear-gradient(180deg,#12315f,#071a3a 72%);
+    box-shadow:
+      inset 0 0 0 .7cqw var(--scr-bezel),
+      inset 0 1.2cqw 2.6cqw rgba(0,0,0,.75),
+      inset 0 -1cqw 2.4cqw rgba(70,150,255,.35),
+      0 0 0 .6cqw var(--m-mid),0 0 0 1.05cqw var(--m-deep),
+      0 .7cqw 1.4cqw rgba(255,255,255,.4),
+      0 -.5cqw 1.2cqw rgba(0,0,0,.5);
+    color:var(--scr-ink);font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    transition:filter .6s,background .5s}
+  body[data-screen="light"] #screen{
+    --scr-ink:#0d2140; --scr-dim:#2c4f7d; --scr-track:#b9d2f0; --scr-bezel:#26313e;
+    --scr-chip:rgba(255,255,255,.55); --scr-chip-line:rgba(50,100,170,.30);
+    background:
+      radial-gradient(ellipse 55% 90% at 6% 0%,rgba(255,176,66,.38),transparent 62%),
+      radial-gradient(ellipse 55% 95% at 98% 8%,rgba(86,170,255,.42),transparent 64%),
+      radial-gradient(ellipse 60% 90% at 88% 108%,rgba(168,110,255,.34),transparent 64%),
+      radial-gradient(ellipse 55% 85% at 18% 112%,rgba(47,216,200,.36),transparent 62%),
+      linear-gradient(180deg,#f2f8ff,#d3e7fc 78%);
+    box-shadow:
+      inset 0 0 0 .7cqw var(--scr-bezel),
+      inset 0 1.2cqw 2.6cqw rgba(30,60,110,.32),
+      0 .6cqw 1.3cqw rgba(255,255,255,.4),
+      0 -.5cqw 1.1cqw rgba(20,24,30,.45)}
+  /* scanlines + gentle vignette only — no diagonal glass shine */
+  #screen::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;
+    background:
+      repeating-linear-gradient(180deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px),
+      radial-gradient(ellipse 112% 128% at 50% 50%,transparent 72%,rgba(0,0,0,.34) 100%)}
+  body[data-screen="light"] #screen::after{
+    background:
+      repeating-linear-gradient(180deg,rgba(20,50,90,.08) 0 1px,transparent 1px 3px),
+      radial-gradient(ellipse 112% 128% at 50% 50%,transparent 76%,rgba(40,80,140,.20) 100%)}
+  /* animation floats on the screen — no box around it */
+  #scr-viz{position:absolute;z-index:1;opacity:.97;left:auto;right:1.6cqw;top:1.6cqw;
+    width:33cqw;height:calc(100% - 3.2cqw)}
+  #screen .inner{position:absolute;inset:0;padding:3.4cqw 4.8cqw 2.8cqw;z-index:2}
+  #scr-left{display:flex;flex-direction:column;height:100%;width:52cqw}
+  #scr-top{display:flex;align-items:center;gap:2.4cqw;min-width:0}
+  #scr-dot{flex:none;width:3.4cqw;height:3.4cqw;border-radius:50%;
+    background:radial-gradient(circle at 38% 32%,#fff,var(--sc,#56aaff) 72%);
+    box-shadow:0 0 2.6cqw var(--sc,#56aaff)}
+  #scr-name{font-size:4.9cqw;font-weight:700;letter-spacing:.04em;color:var(--scr-ink);line-height:1.05;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    text-shadow:0 0 3cqw var(--sc,rgba(140,190,255,.8)),0 0 1cqw rgba(220,240,255,.95)}
+  body[data-screen="light"] #scr-name{text-shadow:0 .3cqw .7cqw rgba(255,255,255,.48)}
+  #scr-line2{display:flex;align-items:center;gap:2.2cqw;margin-top:1.1cqw;font-size:3.5cqw;
+    color:var(--sc,#a9ccff);white-space:nowrap;text-shadow:0 0 2.2cqw currentColor;font-weight:650}
+  body[data-screen="light"] #scr-line2{text-shadow:none;font-weight:750}
+  #scr-loop{font-weight:750;letter-spacing:.06em;color:#3ddc84;
+    border:.42cqw solid currentColor;border-radius:2.4cqw;padding:.3cqw 1.7cqw;font-size:3.6cqw}
+  body[data-screen="light"] #scr-loop{color:#0d8a4c}
+  #scr-loop.off{color:#ff8a8a;opacity:.75;text-decoration:line-through}
+  #scr-time{min-width:0;overflow:hidden;text-overflow:ellipsis}
+  #scr-glyph{margin-left:auto;color:#ffd98a;font-size:5.2cqw;line-height:1;text-shadow:0 0 2.4cqw rgba(255,196,86,.9)}
+  body[data-screen="light"] #scr-glyph{color:#b96a00;text-shadow:none}
+  /* per-sound mix meters, each in its own colour */
+  #scr-mix{display:flex;flex-wrap:wrap;gap:1.2cqw;margin-top:0}
+  #scr-mix.has-on{margin-top:1.9cqw}
+  .mix-chip{display:none;flex:1 1 16%;min-width:0;border-radius:2cqw;padding:1cqw 1.2cqw 1.15cqw;
+    background:var(--scr-chip);border:.42cqw solid var(--scr-chip-line)}
+  .mix-chip.on,.mix-chip.paused{display:block;animation:chip-pop .38s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes chip-pop{from{transform:scale(.55);opacity:0}to{transform:scale(1);opacity:1}}
+  .mix-chip .mc-label{display:block;font-size:2.35cqw;font-weight:750;letter-spacing:.02em;
+    color:var(--mc);white-space:nowrap;overflow:hidden}
+  .mix-chip .mc-track{display:block;height:1.45cqw;border-radius:.8cqw;margin-top:.8cqw;
+    background:var(--scr-track);overflow:hidden}
+  .mix-chip .mc-fill{display:block;height:100%;width:70%;border-radius:.8cqw;background:var(--mc);
+    box-shadow:0 0 1.8cqw var(--mc);transition:width .25s}
+  .mix-chip.on{border-color:var(--mc);box-shadow:0 0 2.2cqw color-mix(in srgb,var(--mc) 55%,transparent)}
+  .mix-chip.paused{opacity:.85;border-color:var(--mc)}
+  .mix-chip.focused .mc-label{text-decoration:underline;text-underline-offset:.7cqw;text-decoration-thickness:.4cqw}
+  #scr-line3{display:flex;align-items:center;gap:2.4cqw;margin-top:auto;font-size:3.5cqw;color:var(--scr-dim);font-weight:650}
+  #scr-timer{color:#ffc46b;text-shadow:0 0 2cqw rgba(255,176,66,.75)}
+  body[data-screen="light"] #scr-timer{color:#a85e00;text-shadow:none}
+  #scr-timer.fading{color:#ff9d2e}
+  #scr-spk{margin-left:auto;font-size:4.6cqw;color:#7fe7dc;text-shadow:0 0 2cqw rgba(47,216,200,.8)}
+  body[data-screen="light"] #scr-spk{color:#0a8577;text-shadow:none}
+  #scr-bottom{display:flex;align-items:center;gap:3cqw;margin-top:1.6cqw}
+  #scr-volbars{display:flex;gap:.8cqw;flex:none}
+  #scr-volbars i{flex:0 0 2.8cqw;height:2.2cqw;border-radius:.6cqw;background:var(--scr-track);opacity:.55}
+  #scr-volbars i.on{opacity:1;box-shadow:0 0 1.7cqw currentColor}
+  #scr-progress{flex:1;height:2.2cqw;border-radius:1cqw;background:var(--scr-track);overflow:hidden}
+  #scr-progress i{display:block;height:100%;width:0;border-radius:1cqw;
+    background:linear-gradient(90deg,#ffb042,#56aaff,#3ddc84,#a86eff,#2fd8c8);
+    box-shadow:0 0 2cqw rgba(140,200,255,.85)}
+  #scr-big{position:absolute;top:0;bottom:0;left:0;width:63%;display:none;flex-direction:column;align-items:center;justify-content:center;gap:1.7cqw;z-index:2;padding:0 4cqw;text-align:center}
+  #scr-big.show{display:flex}
+  #scr-big .t{font-size:8cqw;font-weight:700;letter-spacing:.12em;color:var(--scr-ink);white-space:nowrap;
+    text-shadow:0 0 3.2cqw var(--sc,rgba(140,190,255,.85))}
+  #scr-big .bar{width:34cqw;height:1.5cqw;border-radius:1cqw;
+    background:linear-gradient(90deg,#ffb042,#56aaff,#3ddc84,#a86eff,#2fd8c8);
+    box-shadow:0 0 2.4cqw rgba(140,200,255,.8)}
+  #scr-big .s{font-size:4.7cqw;font-weight:700;letter-spacing:.08em;color:var(--sc,#a9ccff);white-space:nowrap;
+    text-shadow:0 0 2.4cqw currentColor}
+  body[data-screen="light"] #scr-big .t,body[data-screen="light"] #scr-big .s{text-shadow:none}
+  #screen.big .inner{visibility:hidden}
+
+  /* ---------- machined chrome buttons, light in the seam ---------- */
+  .well{position:relative;border-radius:50%;flex:none;
+    background:radial-gradient(circle at 50% 40%,var(--well-mid) 0%,var(--well-lo) 62%,#000000 82%,var(--well-hi) 100%);
+    box-shadow:
+      inset 0 1.4cqw 2.4cqw rgba(0,0,0,.95),
+      inset 0 -1.1cqw 1.6cqw rgba(255,255,255,.38),
+      0 .8cqw 1.4cqw rgba(255,255,255,.38),
+      0 -.5cqw 1.1cqw rgba(0,0,0,.55)}
+  .seam{position:absolute;inset:-6%;border-radius:50%;pointer-events:none;opacity:0;
+    transition:opacity .45s;
+    background:radial-gradient(circle,
+      transparent 56%,
+      var(--c) 66%,
+      color-mix(in srgb,var(--c) 55%,transparent) 74%,
+      color-mix(in srgb,var(--c) 16%,transparent) 86%,
+      transparent 97%);
+    filter:blur(.55cqw) saturate(1.3) brightness(1.18)}
+  .metal-btn{position:absolute;inset:9.5%;border-radius:50%;border:0;padding:0;cursor:pointer;
+    background:
+      radial-gradient(circle at 30% 18%,#dde4e9 0 8%,rgba(255,255,255,0) 34%),
+      radial-gradient(circle at 50% 118%,var(--f-line) 0 34%,transparent 62%),
+      conic-gradient(from 212deg,var(--m-hi) 0deg 20deg,var(--m-deep) 34deg 48deg,var(--m-light) 62deg 104deg,var(--m-dark) 116deg 136deg,#dde4e9 144deg 156deg,var(--m-mid) 168deg 210deg,var(--m-deep) 222deg 236deg,var(--m-light) 250deg 304deg,var(--m-dark) 316deg 336deg,var(--m-hi) 348deg 360deg);
+    box-shadow:
+      inset 0 .9cqw 1.5cqw rgba(255,255,255,.52),
+      inset 0 -2cqw 2.6cqw rgba(0,0,0,.55),
+      inset 0 0 0 .5cqw color-mix(in srgb,var(--m-deep) 70%,transparent),
+      0 1.1cqw 2cqw rgba(0,0,0,.55);
+    transition:transform .12s,box-shadow .12s}
+  .metal-btn::after{content:"";position:absolute;inset:38%;border-radius:50%;
+    background:radial-gradient(circle at 34% 22%,#dde4e9 0 10%,rgba(255,255,255,0) 42%),
+      linear-gradient(180deg,var(--f0) 0 22%,var(--f2) 38%,var(--f-line) 49% 55%,var(--f3) 68%,var(--f1) 88%,#dde4e9 100%);
+    box-shadow:inset 0 .4cqw .8cqw rgba(255,255,255,.48),inset 0 -.5cqw .9cqw rgba(0,0,0,.6),
+      0 .3cqw .6cqw rgba(0,0,0,.45)}
+  .metal-btn:active,.metal-btn.pressed{transform:translateY(.65cqw) scale(.972);
+    box-shadow:
+      inset 0 .4cqw .8cqw rgba(255,255,255,.44),
+      inset 0 -1cqw 1.6cqw rgba(20,24,30,.55),
+      inset 0 0 0 .5cqw color-mix(in srgb,var(--m-deep) 50%,transparent),
+      0 .3cqw .7cqw rgba(10,14,18,.4)}
+  .well.pressing .seam{opacity:.95!important;animation:none!important}
+  .on .metal-btn{transform:translateY(.35cqw) scale(.99);
+    box-shadow:
+      inset 0 .6cqw 1.1cqw rgba(255,255,255,.48),
+      inset 0 -1.4cqw 2cqw rgba(0,0,0,.55),
+      inset 0 0 0 .55cqw color-mix(in srgb,var(--c) 65%,transparent),
+      0 .45cqw 1cqw rgba(0,0,0,.5),
+      0 0 2.6cqw color-mix(in srgb,var(--c) 55%,transparent)}
+  .on .seam{opacity:1}
+  .on>.well{box-shadow:
+      inset 0 1.4cqw 2.4cqw rgba(0,0,0,.95),
+      inset 0 -1.1cqw 1.6cqw rgba(255,255,255,.38),
+      0 .8cqw 1.4cqw rgba(255,255,255,.5),
+      0 0 4.2cqw color-mix(in srgb,var(--c) 48%,transparent)}
+  .paused .seam{opacity:.5}
+  body.playing .on .seam{animation:breathe 3.6s ease-in-out infinite}
+  @keyframes breathe{0%,100%{opacity:.86}50%{opacity:1}}
+
+  /* ---------- sound columns: button + label + own volume fader ---------- */
+  #sounds{position:relative;z-index:2;display:grid;grid-template-columns:repeat(5,1fr);
+    column-gap:.7cqw;row-gap:1.9cqw;margin-top:6.4cqw}
+  .sound{display:flex;flex-direction:column;align-items:center;gap:1.3cqw;min-width:0}
+  .sound .well{width:16.4cqw;aspect-ratio:1}
+  .sound .label{font-size:3.35cqw;letter-spacing:.03em;line-height:1.05;text-align:center;
+    white-space:nowrap;transition:color .4s,text-shadow .4s}
+  .sound.on .label,.sound.paused .label{color:var(--c);
+    text-shadow:0 0 2.2cqw var(--c),0 .32cqw .2cqw var(--etch-hi)}
+  .sound.focused .label{text-decoration:underline;text-underline-offset:.9cqw;text-decoration-thickness:.45cqw}
+  /* little icon etched into each sound button; lights up in the sound's colour */
+  .sound .metal-btn{display:flex;align-items:center;justify-content:center}
+  .sound .metal-btn::after{display:none}
+  .snd-icon{width:60%;height:60%;position:relative;z-index:2;pointer-events:none;
+    color:var(--etch);opacity:.85;
+    filter:drop-shadow(0 .35cqw .25cqw var(--etch-hi));
+    transition:color .35s,opacity .35s,filter .35s}
+  .sound.on .snd-icon{color:var(--c);opacity:1;
+    filter:drop-shadow(0 0 1.7cqw var(--c)) drop-shadow(0 0 .55cqw var(--c))}
+  .sound.paused .snd-icon{color:var(--c);opacity:.8;
+    filter:drop-shadow(0 0 1cqw var(--c))}
+  .well.pressing .snd-icon{color:var(--c);opacity:1;
+    filter:drop-shadow(0 0 1.7cqw var(--c))}
+
+  .fader{position:relative;width:8.6cqw;height:8.8cqw;cursor:pointer;touch-action:none;flex:none}
+  .fader .rail{position:absolute;left:50%;top:0;bottom:0;width:2.1cqw;transform:translateX(-50%);
+    border-radius:1.05cqw;
+    background:linear-gradient(90deg,rgba(255,255,255,.48),var(--m-deep) 26%,#000000 50%,var(--m-dark) 76%,rgba(255,255,255,.45));
+    box-shadow:inset 0 .6cqw 1.2cqw rgba(0,0,0,.9),0 .5cqw .9cqw rgba(255,255,255,.36)}
+  .fader .fill{position:absolute;left:50%;bottom:0;width:2.1cqw;transform:translateX(-50%);
+    border-radius:1.05cqw;background:var(--c);opacity:.28;transition:opacity .3s;
+    box-shadow:0 0 1.6cqw var(--c)}
+  .sound.on .fader .fill{opacity:.95}
+  .sound.paused .fader .fill{opacity:.55}
+  .fader .thumb{position:absolute;left:50%;width:8.2cqw;height:4.3cqw;border-radius:2.3cqw;
+    transform:translate(-50%,50%);pointer-events:none;
+    background:radial-gradient(ellipse 85% 120% at calc(18% + var(--fp,70)*.64%) -10%,rgba(255,255,255,.42),rgba(255,255,255,0) 52%),
+      linear-gradient(180deg,var(--f0) 0 8%,var(--m-light) 24%,var(--m-mid) 50%,var(--m-light) 64%,var(--m-deep) 76% 80%,var(--m-light) 90%,var(--m-dark) 100%);
+    box-shadow:inset 0 .6cqw 1cqw rgba(255,255,255,.52),inset 0 -.9cqw 1.4cqw rgba(0,0,0,.55),
+      inset 0 0 0 .4cqw color-mix(in srgb,var(--m-deep) 65%,transparent),
+      0 .9cqw 1.6cqw rgba(0,0,0,.5)}
+  .fader .thumb::after{content:"";position:absolute;left:18%;right:18%;top:44%;height:12%;border-radius:2px;
+    background:var(--c);box-shadow:0 0 1.2cqw var(--c);opacity:.35;transition:opacity .3s}
+  .sound.on .fader .thumb::after{opacity:1}
+  .sound .volnum{font-size:2.9cqw;line-height:1;font-variant-numeric:tabular-nums}
+
+  /* ---------- variant selector ---------- */
+  #variant{position:relative;z-index:2;display:flex;align-items:center;gap:2cqw;margin-top:2.9cqw;
+    padding:1.4cqw 2.2cqw;border-radius:5cqw;
+    background:
+      linear-gradient(180deg,rgba(0,0,0,.34),transparent 18%,transparent 82%,rgba(255,255,255,.42)),
+      linear-gradient(100deg,var(--f3),var(--f2) 34%,var(--f1) 50%,var(--f2) 68%,var(--f3));
+    box-shadow:inset 0 .8cqw 1.6cqw rgba(0,0,0,.5),inset 0 -.7cqw 1.2cqw rgba(255,255,255,.48),
+      0 .5cqw 1cqw rgba(255,255,255,.45)}
+  .var-arrow{flex:none;width:9.2cqw;height:9.2cqw;border-radius:50%;border:0;cursor:pointer;position:relative;
+    font-size:4.6cqw;line-height:1;color:var(--etch);
+    background:
+      radial-gradient(circle at 30% 18%,#dde4e9 0 9%,rgba(255,255,255,0) 36%),
+      radial-gradient(circle at 50% 118%,var(--f-line) 0 34%,transparent 62%),
+      conic-gradient(from 212deg,var(--m-hi) 0deg 20deg,var(--m-deep) 34deg 48deg,var(--m-light) 62deg 104deg,var(--m-dark) 116deg 136deg,#dde4e9 144deg 156deg,var(--m-mid) 168deg 210deg,var(--m-deep) 222deg 236deg,var(--m-light) 250deg 304deg,var(--m-dark) 316deg 336deg,var(--m-hi) 348deg 360deg);
+    box-shadow:inset 0 .7cqw 1.2cqw rgba(255,255,255,.52),inset 0 -1.4cqw 2cqw rgba(0,0,0,.55),
+      inset 0 0 0 .45cqw color-mix(in srgb,var(--m-deep) 65%,transparent),
+      0 .9cqw 1.7cqw rgba(0,0,0,.5);
+    text-shadow:0 .3cqw .2cqw var(--etch-hi);transition:transform .12s}
+  .var-arrow:active{transform:translateY(.45cqw) scale(.96)}
+  #var-mid{flex:1;min-width:0;text-align:center}
+  #var-name{font-size:3.8cqw;letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #var-name b{color:var(--fc,#ffb042);text-shadow:0 0 1.8cqw var(--fc,#ffb042),0 .3cqw .2cqw var(--etch-hi)}
+  #var-dots{display:flex;justify-content:center;gap:2.2cqw;margin-top:1.5cqw}
+  #var-dots button{width:2.5cqw;height:2.5cqw;border-radius:50%;border:0;padding:0;cursor:pointer;
+    background:radial-gradient(circle at 38% 32%,var(--m-light),var(--m-deep));
+    box-shadow:inset 0 .3cqw .6cqw rgba(0,0,0,.5),0 .3cqw .5cqw rgba(255,255,255,.55)}
+  #var-dots button.sel{background:radial-gradient(circle at 38% 32%,#fff,var(--fc,#ffb042) 72%);
+    box-shadow:0 0 2.2cqw var(--fc,#ffb042)}
+  #layer-btn{flex:none;width:13.2cqw;height:9.2cqw;border-radius:4.6cqw;font-size:3.15cqw;gap:1.2cqw}
+  #layer-btn.sel{color:var(--fc,#ffb042);
+    text-shadow:0 0 1.8cqw var(--fc,#ffb042),0 .3cqw .2cqw var(--etch-hi)}
+  /* second layers (e.g. a second vacuum): one row each, own variant + volume */
+  #layers{position:absolute;left:6cqw;right:6cqw;bottom:5.2cqw;z-index:6;
+    display:none;flex-direction:column;gap:1.7cqw;
+    max-height:38cqw;overflow-y:auto;scrollbar-width:none;
+    filter:drop-shadow(0 2.2cqw 3cqw rgba(0,0,0,.55))}
+  #layers::-webkit-scrollbar{display:none}
+  #layers.has{display:flex}
+  .layer-row{display:flex;flex-wrap:wrap;align-items:center;column-gap:2cqw;row-gap:1cqw;padding:1.6cqw 2.2cqw;border-radius:4.6cqw;
+    background:linear-gradient(180deg,rgba(0,0,0,.30),transparent 22%,transparent 80%,rgba(255,255,255,.40)),
+      linear-gradient(100deg,var(--f3),var(--f2) 34%,var(--f1) 50%,var(--f2) 68%,var(--f3));
+    box-shadow:inset 0 .8cqw 1.6cqw rgba(0,0,0,.5),inset 0 -.7cqw 1.2cqw rgba(255,255,255,.48),
+      inset 0 0 0 .42cqw color-mix(in srgb,var(--c) 55%,transparent),
+      0 0 2.6cqw color-mix(in srgb,var(--c) 38%,transparent)}
+  .layer-row.off{opacity:.72}
+  .layer-row .well{width:9.4cqw;aspect-ratio:1}
+  .layer-row .metal-btn{display:flex;align-items:center;justify-content:center}
+  .layer-row .metal-btn::after{display:none}
+  .layer-row.on .snd-icon{color:var(--c);opacity:1;
+    filter:drop-shadow(0 0 1.6cqw var(--c))}
+  .layer-row.on .seam{opacity:1}
+  .layer-mid{flex:1;min-width:0}
+  .layer-title{flex:1 1 100%;text-align:center;font-size:3.15cqw;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .layer-title b{color:var(--c);text-shadow:0 0 1.6cqw var(--c),0 .3cqw .2cqw var(--etch-hi)}
+  .hfader{position:relative;height:5.6cqw;cursor:pointer;touch-action:none;margin-top:.7cqw}
+  .hfader .rail{position:absolute;left:0;right:0;top:50%;height:2cqw;transform:translateY(-50%);
+    border-radius:1cqw;
+    background:linear-gradient(180deg,rgba(255,255,255,.48),var(--m-deep) 26%,#000000 50%,var(--m-dark) 76%,rgba(255,255,255,.45));
+    box-shadow:inset 0 .6cqw 1.2cqw rgba(0,0,0,.9),0 .5cqw .9cqw rgba(255,255,255,.36)}
+  .hfader .fill{position:absolute;left:0;top:50%;height:2cqw;transform:translateY(-50%);
+    border-radius:1cqw;background:var(--c);opacity:.9;box-shadow:0 0 1.6cqw var(--c)}
+  .layer-row.off .hfader .fill{opacity:.4}
+  .hfader .thumb{position:absolute;top:50%;width:4.2cqw;height:7.4cqw;border-radius:2.1cqw;
+    transform:translate(-50%,-50%);pointer-events:none;
+    background:linear-gradient(90deg,var(--f0) 0 8%,var(--m-light) 24%,var(--m-mid) 50%,var(--m-light) 64%,var(--m-deep) 76% 80%,var(--m-light) 90%,var(--m-dark) 100%);
+    box-shadow:inset .6cqw 0 1cqw rgba(255,255,255,.52),inset -.9cqw 0 1.4cqw rgba(0,0,0,.55),
+      inset 0 0 0 .4cqw color-mix(in srgb,var(--m-deep) 65%,transparent),0 .9cqw 1.6cqw rgba(0,0,0,.5)}
+  .hfader .thumb::after{content:"";position:absolute;top:18%;bottom:18%;left:44%;width:12%;border-radius:2px;
+    background:var(--c);box-shadow:0 0 1.2cqw var(--c)}
+  .layer-vol{flex:none;width:6.4cqw;text-align:center;font-size:3.4cqw;font-variant-numeric:tabular-nums}
+  .layer-btn-sm{flex:none;width:7.6cqw;height:7.6cqw;border-radius:50%;border:0;cursor:pointer;
+    font-size:4.2cqw;line-height:1;color:var(--etch);
+    background:radial-gradient(circle at 30% 18%,#dde4e9 0 9%,rgba(255,255,255,0) 36%),
+      conic-gradient(from 212deg,var(--m-hi) 0deg 20deg,var(--m-deep) 34deg 48deg,var(--m-light) 62deg 104deg,var(--m-dark) 116deg 136deg,#dde4e9 144deg 156deg,var(--m-mid) 168deg 210deg,var(--m-deep) 222deg 236deg,var(--m-light) 250deg 304deg,var(--m-dark) 316deg 336deg,var(--m-hi) 348deg 360deg);
+    box-shadow:inset 0 .7cqw 1.2cqw rgba(255,255,255,.52),inset 0 -1.4cqw 2cqw rgba(0,0,0,.55),
+      inset 0 0 0 .45cqw color-mix(in srgb,var(--m-deep) 65%,transparent),0 .9cqw 1.7cqw rgba(0,0,0,.5);
+    text-shadow:0 .3cqw .2cqw var(--etch-hi);transition:transform .12s}
+  .layer-btn-sm:active{transform:translateY(.4cqw) scale(.96)}
+  .layer-x{font-size:3.4cqw}
+
+  /* ---------- play + master dial ---------- */
+  #lower{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;
+    margin-top:1.9cqw;padding:0 1cqw}
+  #play-wrap{display:flex;flex-direction:column;align-items:center;gap:1.6cqw;width:27cqw}
+  #play-well{width:19cqw;aspect-ratio:1;--c:var(--accent,#ffb042)}
+  #play-btn::after{display:none}
+  #play-glyph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    color:var(--etch);pointer-events:none;
+    filter:drop-shadow(0 .4cqw .3cqw var(--etch-hi));
+    transition:color .4s}
+  #play-wrap.on #play-glyph{color:var(--accent,#ffb042);
+    filter:drop-shadow(0 0 2.2cqw var(--accent,#ffb042))}
+  #play-wrap .label{font-size:3.1cqw}
+
+  #dial-wrap{display:flex;flex-direction:column;align-items:center;gap:.8cqw;width:40cqw}
+  #dial-box{position:relative;width:29.5cqw;aspect-ratio:1}
+  #ticks{position:absolute;inset:0;width:100%;height:100%}
+  #ticks line{stroke:var(--etch);stroke-width:1.6;stroke-linecap:round;opacity:.8}
+  #ticks line.lit{stroke:var(--accent,#ffb042);opacity:1;
+    filter:drop-shadow(0 0 1.6px var(--accent,#ffb042))}
+  #dial{position:absolute;inset:11%;border-radius:50%;border:0;padding:0;cursor:grab;touch-action:none;
+    background:transparent;box-shadow:0 1.6cqw 3cqw rgba(10,14,18,.55)}
+  #dial:active{cursor:grabbing}
+  /* rotating part: knurled edge + chrome face — reflections sweep as it turns */
+  #dial-rot{position:absolute;inset:0;border-radius:50%;pointer-events:none;will-change:transform;
+    background:repeating-conic-gradient(from 0deg,var(--m-hi) 0deg 2deg,var(--m-deep) 2deg 5deg,var(--m-mid) 5deg 7deg,#000000 7deg 9deg,var(--m-light) 9deg 11deg,var(--m-dark) 11deg 12deg);
+    box-shadow:inset 0 1cqw 1.8cqw rgba(255,255,255,.45),inset 0 -1.8cqw 2.6cqw rgba(0,0,0,.7)}
+  #dial-face{position:absolute;inset:8.5%;border-radius:50%;
+    background:
+      radial-gradient(circle at 50% 118%,var(--f-line) 0 34%,transparent 62%),
+      conic-gradient(from 212deg,var(--m-hi) 0deg 20deg,var(--m-deep) 34deg 48deg,var(--m-light) 62deg 104deg,var(--m-dark) 116deg 136deg,#dde4e9 144deg 156deg,var(--m-mid) 168deg 210deg,var(--m-deep) 222deg 236deg,var(--m-light) 250deg 304deg,var(--m-dark) 316deg 336deg,var(--m-hi) 348deg 360deg);
+    box-shadow:inset 0 .9cqw 1.6cqw rgba(255,255,255,.52),inset 0 -2cqw 2.8cqw rgba(0,0,0,.6),
+      inset 0 0 0 .5cqw color-mix(in srgb,var(--m-deep) 70%,transparent)}
+  /* reflection sectors machined into the knob face: they turn WITH the knob,
+     sweeping past the fixed highlight above them as you twist */
+  #dial-face::before{content:"";position:absolute;inset:0;border-radius:50%;
+    background:
+      repeating-conic-gradient(from 0deg,rgba(255,255,255,.16) 0deg 1.2deg,transparent 1.2deg 6deg),
+      conic-gradient(from 18deg,
+        rgba(255,255,255,.42) 0deg 14deg,transparent 26deg 58deg,
+        rgba(0,0,0,.34) 70deg 88deg,transparent 100deg 138deg,
+        rgba(255,255,255,.34) 150deg 164deg,transparent 176deg 214deg,
+        rgba(0,0,0,.30) 226deg 244deg,transparent 256deg 298deg,
+        rgba(255,255,255,.26) 310deg 322deg,transparent 334deg 360deg);
+    -webkit-mask:radial-gradient(circle,transparent 0 34%,#000 46% 92%,transparent 100%);
+            mask:radial-gradient(circle,transparent 0 34%,#000 46% 92%,transparent 100%)}
+  #dial-face::after{content:"";position:absolute;inset:40%;border-radius:50%;
+    background:radial-gradient(circle at 34% 22%,#dde4e9 0 10%,rgba(255,255,255,0) 42%),
+      linear-gradient(180deg,var(--f0) 0 22%,var(--f2) 38%,var(--f-line) 49% 55%,var(--f3) 68%,var(--f1) 88%,#dde4e9 100%);
+    box-shadow:inset 0 .4cqw .8cqw rgba(255,255,255,.48),inset 0 -.5cqw .9cqw rgba(0,0,0,.6),
+      0 .3cqw .6cqw rgba(0,0,0,.45)}
+  #dial-dot{position:absolute;left:50%;top:3.8%;width:3.3cqw;aspect-ratio:1;border-radius:50%;
+    transform:translateX(-50%);
+    background:radial-gradient(circle at 38% 32%,#ffe9b0,#e8a83c 72%);
+    border:.4cqw solid rgba(58,42,14,.8);
+    box-shadow:0 0 1.8cqw rgba(255,196,86,.9),0 .4cqw .8cqw rgba(0,0,0,.5)}
+  /* fixed light source over the knob: highlight stays, metal turns beneath it */
+  #dial-spec{position:absolute;inset:11%;border-radius:50%;pointer-events:none;
+    background:
+      radial-gradient(circle at 29% 17%,rgba(255,255,255,.82) 0 4%,rgba(255,255,255,.34) 13%,transparent 34%),
+      radial-gradient(circle at 50% 122%,rgba(0,0,0,.62) 0 38%,transparent 64%),
+      linear-gradient(112deg,transparent 34%,rgba(255,255,255,.5) 45%,rgba(255,255,255,.05) 52%,transparent 62%),
+      radial-gradient(circle at 78% 84%,rgba(255,255,255,.55),transparent 38%);
+    box-shadow:inset 0 0 0 .5cqw rgba(255,255,255,.35),inset 0 -1.6cqw 2.4cqw rgba(0,0,0,.45)}
+  #dial-scale{display:flex;justify-content:space-between;width:29.5cqw;padding:0 1cqw}
+  #dial-scale .etched{font-size:3.9cqw;line-height:1}
+  #dial-wrap .label{font-size:3.1cqw;margin-top:-.8cqw}
+
+  /* ---------- pills ---------- */
+  #pills,#pills2{position:relative;z-index:2;display:flex;gap:3cqw;margin-top:2.1cqw}
+  #pills2{margin-top:1.9cqw}
+  #preset-btn{flex:1;flex-direction:column;gap:.5cqw;height:11.6cqw;padding:.8cqw 2cqw;line-height:1.15}
+  .preset-top{display:flex;align-items:center;gap:1.9cqw;font-size:2.95cqw;white-space:nowrap}
+  #preset-count{font-variant-numeric:tabular-nums;letter-spacing:.08em}
+  #preset-btn.sel #preset-count{color:var(--accent,#ffb042);
+    text-shadow:0 0 1.8cqw var(--accent,#ffb042),0 .3cqw .2cqw var(--etch-hi)}
+  .preset-name{font-size:3.7cqw;font-weight:700;letter-spacing:.14em;white-space:nowrap}
+  #preset-off-btn{flex:0 0 23cqw;height:11.6cqw;font-size:3.5cqw}
+  #preset-off-btn:disabled{opacity:.45;cursor:default}
+  #preset-off-btn:not(:disabled) .led{
+    background:radial-gradient(circle at 38% 32%,#ffd9d9,#ff4d4d 70%);
+    box-shadow:0 0 2.4cqw #ff4d4d,inset 0 0 .6cqw rgba(0,0,0,.25)}
+  .pill{flex:1;height:8.3cqw;border-radius:5cqw;border:0;cursor:pointer;position:relative;
+    display:flex;align-items:center;justify-content:center;gap:1.9cqw;
+    font:inherit;font-size:3.25cqw;
+    background:radial-gradient(ellipse 85% 120% at 50% -10%,#dde4e9,rgba(255,255,255,0) 52%),
+      linear-gradient(180deg,var(--f0) 0 8%,var(--m-light) 24%,var(--m-mid) 50%,var(--m-light) 64%,var(--m-deep) 76% 80%,var(--m-light) 90%,var(--m-dark) 100%);
+    box-shadow:inset 0 .7cqw 1.2cqw rgba(255,255,255,.52),inset 0 -1.2cqw 1.9cqw rgba(0,0,0,.55),
+      inset 0 0 0 .45cqw color-mix(in srgb,var(--m-deep) 65%,transparent),0 1cqw 1.8cqw rgba(0,0,0,.45);
+    transition:transform .12s}
+  .pill:active{transform:translateY(.4cqw)}
+  .pill .led{width:2cqw;aspect-ratio:1;border-radius:50%;flex:none;
+    background:radial-gradient(circle at 38% 32%,var(--m-mid),var(--m-deep));
+    box-shadow:inset 0 .3cqw .6cqw rgba(0,0,0,.6),0 .3cqw .5cqw rgba(255,255,255,.55);
+    transition:background .3s,box-shadow .3s}
+  .pill.sel .led{background:radial-gradient(circle at 38% 32%,#fff3d6,var(--accent,#ffb042) 70%);
+    box-shadow:0 0 2.4cqw var(--accent,#ffb042),inset 0 0 .6cqw rgba(0,0,0,.25)}
+  .pill .val{font-variant-numeric:tabular-nums}
+
+  /* ---------- finish + screen mode ---------- */
+  #finish{position:relative;z-index:2;display:flex;align-items:center;gap:1.9cqw;margin-top:2cqw}
+  #finish .flabel{font-size:3cqw}
+  .swatch{width:6.2cqw;height:6.2cqw;border-radius:50%;border:0;padding:0;cursor:pointer;position:relative;flex:none;
+    box-shadow:inset 0 .7cqw 1.2cqw rgba(255,255,255,.45),inset 0 -1.1cqw 1.7cqw rgba(10,14,18,.55),
+      0 .8cqw 1.5cqw rgba(10,14,18,.45);transition:transform .12s}
+  .swatch:active{transform:translateY(.4cqw) scale(.95)}
+  .swatch::after{content:"";position:absolute;inset:-1.1cqw;border-radius:50%;
+    border:.55cqw solid transparent;transition:border-color .3s}
+  .swatch.sel::after{border-color:var(--accent,#ffb042);box-shadow:0 0 2cqw color-mix(in srgb,var(--accent,#ffb042) 55%,transparent)}
+  .sw-silver{background:radial-gradient(circle at 30% 18%,#dde4e9 0 9%,rgba(255,255,255,0) 36%),conic-gradient(from 212deg,#dde4e9 0deg 20deg,#232b32 34deg 48deg,#d2dae0 62deg 104deg,#4f5a63 116deg 136deg,#dde4e9 144deg 156deg,#87939d 168deg 210deg,#232b32 222deg 236deg,#d2dae0 250deg 304deg,#4f5a63 316deg 336deg,#dde4e9 348deg 360deg)}
+  .sw-red{background:radial-gradient(circle at 30% 18%,#dde4e9 0 9%,rgba(255,255,255,0) 36%),conic-gradient(from 212deg,#f0e2e3 0deg 20deg,#2b0a0e 34deg 48deg,#dfb3b7 62deg 104deg,#77101d 116deg 136deg,#dde4e9 144deg 156deg,#bd3943 168deg 210deg,#2b0a0e 222deg 236deg,#dfb3b7 250deg 304deg,#77101d 316deg 336deg,#f0e2e3 348deg 360deg)}
+  .sw-blue{background:radial-gradient(circle at 30% 18%,#dde4e9 0 9%,rgba(255,255,255,0) 36%),conic-gradient(from 212deg,#e2eaf2 0deg 20deg,#0d1c2e 34deg 48deg,#b9cddd 62deg 104deg,#1d4068 116deg 136deg,#dde4e9 144deg 156deg,#4678b4 168deg 210deg,#0d1c2e 222deg 236deg,#b9cddd 250deg 304deg,#1d4068 316deg 336deg,#e2eaf2 348deg 360deg)}
+  .sw-black{background:radial-gradient(circle at 30% 18%,#dde4e9 0 9%,rgba(255,255,255,0) 36%),conic-gradient(from 212deg,#cdd5db 0deg 20deg,#000000 34deg 48deg,#98a2aa 62deg 104deg,#171b1f 116deg 136deg,#dde4e9 144deg 156deg,#454d54 168deg 210deg,#000000 222deg 236deg,#98a2aa 250deg 304deg,#171b1f 316deg 336deg,#cdd5db 348deg 360deg)}
+  .sw-violet{background:radial-gradient(circle at 30% 18%,#dde4e9 0 9%,rgba(255,255,255,0) 36%),conic-gradient(from 212deg,#f1e8ff 0deg 20deg,#170833 34deg 48deg,#cdb2f5 62deg 104deg,#3b1470 116deg 136deg,#dde4e9 144deg 156deg,#7c3aed 168deg 210deg,#170833 222deg 236deg,#cdb2f5 250deg 304deg,#3b1470 316deg 336deg,#f1e8ff 348deg 360deg)}
+  .sw-teal{background:radial-gradient(circle at 30% 18%,#dde4e9 0 9%,rgba(255,255,255,0) 36%),conic-gradient(from 212deg,#e2f8f3 0deg 20deg,#032e2a 34deg 48deg,#a7e8da 62deg 104deg,#065f56 116deg 136deg,#dde4e9 144deg 156deg,#0d9488 168deg 210deg,#032e2a 222deg 236deg,#a7e8da 250deg 304deg,#065f56 316deg 336deg,#e2f8f3 348deg 360deg)}
+  .sw-gold{background:radial-gradient(circle at 30% 18%,#dde4e9 0 9%,rgba(255,255,255,0) 36%),conic-gradient(from 212deg,#fff3d6 0deg 20deg,#3a2500 34deg 48deg,#f5d98b 62deg 104deg,#8a5a00 116deg 136deg,#dde4e9 144deg 156deg,#d99a16 168deg 210deg,#3a2500 222deg 236deg,#f5d98b 250deg 304deg,#8a5a00 316deg 336deg,#fff3d6 348deg 360deg)}
+  .sw-rose{background:radial-gradient(circle at 30% 18%,#dde4e9 0 9%,rgba(255,255,255,0) 36%),conic-gradient(from 212deg,#ffe6f0 0deg 20deg,#3d0a20 34deg 48deg,#f9b8d0 62deg 104deg,#9d174d 116deg 136deg,#dde4e9 144deg 156deg,#ec4899 168deg 210deg,#3d0a20 222deg 236deg,#f9b8d0 250deg 304deg,#9d174d 316deg 336deg,#ffe6f0 348deg 360deg)}
+  #screen-btn{flex:1;height:7.7cqw;white-space:nowrap;font-size:2.7cqw}
+
+  /* ---------- speaker grille: long, many rows ---------- */
+  #grille{position:relative;z-index:2;margin-top:2cqw;flex:1;min-height:16cqw;border-radius:4cqw;overflow:hidden;
+    background:
+      radial-gradient(circle at 50% 40%,#000000 0 33%,var(--m-deep) 43%,rgba(255,255,255,.68) 51%,transparent 59%),
+      linear-gradient(180deg,var(--f3),var(--f2) 34%,var(--f1) 52%,var(--f3) 78%,var(--f2));
+    background-size:3.9cqw 3.9cqw,100% 100%;background-position:center;
+    box-shadow:inset 0 2.4cqw 3.8cqw rgba(0,0,0,.78),inset 0 -1.5cqw 2.4cqw rgba(255,255,255,.5),
+      inset 1.7cqw 0 3cqw rgba(0,0,0,.48),inset -1.7cqw 0 3cqw rgba(0,0,0,.48),
+      inset 0 0 0 .45cqw color-mix(in srgb,var(--m-deep) 55%,transparent)}
+  #grille::before{content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(180deg,rgba(0,0,0,.5),transparent 16%,transparent 84%,rgba(255,255,255,.28));
+    box-shadow:inset 0 1.2cqw 2.4cqw rgba(0,0,0,.65)}
+
+  button:focus-visible,.fader:focus-visible{outline:2px solid #ffd98a;outline-offset:3px}
+
+  /* dim / night */
+  #shade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:40;transition:opacity .8s}
+  body.dim1 #shade{opacity:.45}
+  body.dim2 #shade{opacity:.82}
+  body.dim1 #screen{filter:brightness(.6)}
+  body.dim2 #screen{filter:brightness(.2)}
+  body.dim2 .seam{filter:blur(.55cqw) saturate(1.25) brightness(1.6)}
+
+  @media (prefers-reduced-motion:reduce){
+    body.playing .on .seam{animation:none}
+    *{transition-duration:.01s!important}
+  }
+</style>
+</head>
+<body data-theme="silver" data-screen="dark">
+<main id="app">
+  <div id="stage"><div id="device">
+    <span class="screw tl"></span><span class="screw tr"></span>
+    <span class="screw bl"></span><span class="screw br"></span>
+
+    <button id="screen" aria-label="Screen. Tap to change the sleep timer">
+      <canvas id="scr-viz" aria-hidden="true"></canvas>
+      <span class="inner"><span id="scr-left">
+        <span id="scr-top"><span id="scr-dot"></span><span id="scr-name">STEADY RAIN</span></span>
+        <span id="scr-line2"><span id="scr-time">RAIN · VOL 7</span><span id="scr-loop" hidden>⟳ LOOP</span><span id="scr-glyph"></span></span>
+        <span id="scr-mix" aria-hidden="true"></span>
+        <span id="scr-line3"><span id="scr-timer"></span><span id="scr-spk"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3z"/><path id="spk-waves" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path id="spk-x" d="M16 9l6 6M22 9l-6 6" fill="none" stroke="#ff6b6b" stroke-width="2" stroke-linecap="round" style="display:none"/></svg></span></span>
+        <span id="scr-bottom"><span id="scr-volbars"></span><span id="scr-progress"><i></i></span></span>
+      </span></span>
+      <span id="scr-big"><span class="t"></span><span class="bar"></span><span class="s"></span></span>
+    </button>
+
+    <div id="sounds"></div>
+
+    <div id="variant">
+      <button class="var-arrow" id="var-prev" aria-label="Previous variant">‹</button>
+      <div id="var-mid">
+        <div id="var-name" class="etched"></div>
+        <div id="var-dots"></div>
+      </div>
+      <button class="var-arrow" id="var-next" aria-label="Next variant">›</button>
+      <button class="pill etched" id="layer-btn" aria-label="Add a second layer of the selected sound, with its own variant and volume"><span class="led"></span><span>+2ND</span></button>
+    </div>
+
+    <div id="layers" aria-label="Second layers"></div>
+
+    <div id="lower">
+      <div id="play-wrap">
+        <div class="well" id="play-well">
+          <span class="seam"></span>
+          <button class="metal-btn" id="play-btn" aria-label="Play"><span id="play-glyph">▶</span></button>
+        </div>
+        <span class="label etched">PLAY</span>
+      </div>
+
+      <div id="dial-wrap">
+        <div id="dial-box">
+          <svg id="ticks" viewBox="0 0 100 100" aria-hidden="true"></svg>
+          <button id="dial" aria-label="Volume dial. Drag to turn, or use arrow keys">
+            <span id="dial-rot"><span id="dial-face"><span id="dial-dot"></span></span></span>
+          </button>
+          <span id="dial-spec"></span>
+        </div>
+        <div id="dial-scale"><span class="etched">−</span><span class="etched">+</span></div>
+      </div>
+    </div>
+
+    <div id="pills">
+      <button class="pill etched" id="timer-btn" aria-label="Sleep timer. Tap to change">
+        <span class="led"></span><span>TIMER</span><span class="val" id="timer-val">OFF</span>
+      </button>
+      <button class="pill etched sel" id="loop-btn" aria-pressed="true" aria-label="Loop the one-minute sounds">
+        <span class="led"></span><span>LOOP</span>
+      </button>
+      <button class="pill etched" id="dim-btn" aria-label="Dim the player for night">
+        <span class="led"></span><span id="dim-val">DIM</span>
+      </button>
+    </div>
+
+    <div id="pills2">
+      <button class="pill etched" id="preset-btn" aria-label="Presets. Tap for the next preset">
+        <span class="preset-top"><span class="led"></span><span>PRESET</span><span id="preset-count">6 PRESETS</span></span>
+        <span class="preset-name val" id="preset-val">OFF</span>
+      </button>
+      <button class="pill etched" id="preset-off-btn" aria-label="Turn presets off" disabled>
+        <span class="led"></span><span>OFF</span>
+      </button>
+    </div>
+
+    <div id="finish">
+      <button class="swatch sw-silver sel" data-theme="silver" aria-label="Silver chrome finish"></button>
+      <button class="swatch sw-red" data-theme="red" aria-label="Red chrome finish"></button>
+      <button class="swatch sw-blue" data-theme="blue" aria-label="Blue chrome finish"></button>
+      <button class="swatch sw-black" data-theme="black" aria-label="Black chrome finish"></button>
+      <button class="swatch sw-violet" data-theme="violet" aria-label="Violet chrome finish"></button>
+      <button class="swatch sw-teal" data-theme="teal" aria-label="Teal chrome finish"></button>
+      <button class="swatch sw-gold" data-theme="gold" aria-label="Gold chrome finish"></button>
+      <button class="swatch sw-rose" data-theme="rose" aria-label="Rose chrome finish"></button>
+      <button class="pill etched" id="screen-btn" aria-label="Screen light or dark mode">
+        <span class="led"></span><span id="screen-val">DARK</span>
+      </button>
+    </div>
+
+    <div id="grille" aria-hidden="true"></div>
+  </div></div>
+</main>
+<div id="shade"></div>
+
+<script src="audio-data-1.js"></script>
+<script src="audio-data-2.js"></script>
+<script src="audio-data-3.js"></script>
+<script src="audio-data-4.js"></script>
+<script src="audio-data-5.js"></script>
+<script src="audio-data-6.js"></script>
+<script src="audio-data-7.js"></script>
+<script src="audio-data-8.js"></script>
+<script src="audio-data-9.js"></script>
+<script>
+"use strict";
+var SOUNDS=[
+  {key:"vacuum",label:"VACUUM",short:"VAC",color:"#ffb042",dark:"#b96a00",variants:[
+    {file:"vacuum-classic", name:"CLASSIC UPRIGHT"},
+    {file:"vacuum-handheld",name:"HANDHELD CORDLESS"},
+    {file:"vacuum-supermax",name:"SUPERMAX POWER"},
+    {file:"vacuum-light",   name:"LIGHT & QUIET"},
+    {file:"vacuum-robot",   name:"ROBOT VAC"}]},
+  {key:"rain",label:"RAIN",short:"RAIN",color:"#56aaff",dark:"#1663c7",variants:[
+    {file:"rain-steady",  name:"STEADY RAIN"},
+    {file:"rain-drizzle", name:"LIGHT DRIZZLE"},
+    {file:"rain-downpour",name:"HEAVY DOWNPOUR"},
+    {file:"rain-roof",    name:"RAIN ON ROOF"},
+    {file:"rain-thunder", name:"THUNDER RAIN"}]},
+  {key:"fan",label:"FAN",short:"FAN",color:"#3ddc84",dark:"#0d8a4c",variants:[
+    {file:"fan-desk",    name:"DESK FAN"},
+    {file:"fan-ceiling", name:"CEILING FAN"},
+    {file:"fan-tower",   name:"TOWER FAN"},
+    {file:"fan-box",     name:"BOX FAN"},
+    {file:"fan-purifier",name:"AIR PURIFIER"}]},
+  {key:"noise",label:"NOISE",short:"NOISE",color:"#a86eff",dark:"#6d28d9",variants:[
+    {file:"noise-brown",name:"BROWN NOISE"},
+    {file:"noise-pink", name:"PINK NOISE"},
+    {file:"noise-white",name:"WHITE NOISE"},
+    {file:"noise-deep", name:"DEEP BROWN"},
+    {file:"noise-green",name:"GREEN NOISE"}]},
+  {key:"ocean",label:"OCEAN",short:"OCEAN",color:"#2fd8c8",dark:"#0a8577",variants:[
+    {file:"ocean-surf", name:"ROLLING SURF"},
+    {file:"ocean-calm", name:"CALM SHORE"},
+    {file:"ocean-deep", name:"DEEP OCEAN"},
+    {file:"ocean-storm",name:"STORM SURF"},
+    {file:"ocean-tide", name:"GENTLE TIDE"}]}
+];
+var TIMERS=[0,15,30,45,60,120];
+var $=function(id){return document.getElementById(id)};
+var screenEl=$("screen"),playWrap=$("play-wrap"),playBtn=$("play-btn"),
+    playGlyph=$("play-glyph"),dial=$("dial"),dialRot=$("dial-rot"),device=$("device");
+
+var state={
+  playing:false, focused:"rain",
+  master:7, timerMin:0, timerLeft:0,
+  loop:true, dim:0, goodNight:false,
+  theme:"silver", screenMode:"dark",
+  channels:{}
+};
+function freshChan(){return {on:false,vol:7,variant:0,loading:false,live:null,posBase:0,stamp:0,exists:true};}
+SOUNDS.forEach(function(s){
+  var second=freshChan();second.exists=false;second.vol=5;second.variant=1;
+  state.channels[s.key]=[freshChan(),second];
+});
+function snd(key){for(var i=0;i<SOUNDS.length;i++)if(SOUNDS[i].key===key)return SOUNDS[i];}
+function chan(key){return state.channels[key][0];}
+function chanL(key,layer){return state.channels[key][layer||0];}
+function eachLayer(fn){SOUNDS.forEach(function(s){for(var l=0;l<2;l++)fn(s.key,l,chanL(s.key,l));});}
+function activeLayers(){
+  var out=[];eachLayer(function(k,l,c){if(c.on)out.push({key:k,layer:l});});return out;
+}
+function activeKeys(){
+  return SOUNDS.filter(function(s){return chanL(s.key,0).on||chanL(s.key,1).on})
+    .map(function(s){return s.key});
+}
+
+/* ================= haptics =================
+   Strong, felt pulses, fired synchronously inside the pointerdown gesture.
+   Note: some browsers/webviews block navigator.vibrate entirely (and iOS
+   Safari has no Vibration API) — there the mechanical click is the fallback. */
+var hapticsOK=("vibrate" in navigator);
+function buzz(p){
+  if(!hapticsOK)return;
+  try{
+    var ok=navigator.vibrate(p);
+    if(ok===false&&typeof p==="number")navigator.vibrate([p,30,p]);
+  }catch(e){}
+}
+
+/* ================= audio: gapless WebAudio loops, one channel per sound ================= */
+var actx=null,master=null,buffers={};
+/* All 25 loops embedded (Ogg Opus, base64) so this single file is fully
+   standalone / offline-capable when exported or hosted as a PWA.
+   Note: older Safari cannot decode Ogg Opus; if iOS support is needed,
+   embed the .m4a set as a fallback (kept out here to hold file size down). */
+var EMBEDDED_AUDIO=window.AUDIO_DATA||{};
+function embeddedArrayBuffer(file){
+  var b64=EMBEDDED_AUDIO[file];
+  if(!b64)return Promise.reject(new Error("missing embedded audio: "+file));
+  return Promise.resolve().then(function(){
+    var bin=atob(b64),bytes=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    return bytes.buffer;
+  });
+}
+
+function ensureCtx(){
+  if(!actx){
+    var AC=window.AudioContext||window.webkitAudioContext;
+    actx=new AC();
+    master=actx.createGain();master.gain.value=0;
+    var comp=actx.createDynamicsCompressor();
+    comp.threshold.value=-14;comp.knee.value=18;comp.ratio.value=6;
+    comp.attack.value=0.01;comp.release.value=0.3;
+    master.connect(comp);comp.connect(actx.destination);
+  }
+  if(actx.state==="suspended")actx.resume();
+}
+function loadBuffer(file){
+  if(buffers[file])return buffers[file].promise;
+  var rec={buf:null,loopStart:0,loopEnd:60,promise:null};
+  buffers[file]=rec;
+  rec.promise=embeddedArrayBuffer(file)
+    .then(function(ab){return actx.decodeAudioData(ab)})
+    .then(function(buf){
+      rec.buf=buf;
+      var d=buf.getChannelData(0),sr=buf.sampleRate,lim=Math.floor(sr*0.3),i;
+      for(i=0;i<lim&&Math.abs(d[i])<0.0015;i++){}
+      rec.loopStart=i/sr;
+      for(i=d.length-1;i>d.length-lim&&Math.abs(d[i])<0.0015;i--){}
+      rec.loopEnd=(i+1)/sr;
+      return rec;
+    });
+  rec.promise.catch(function(){delete buffers[file];});
+  return rec.promise;
+}
+
+/* mechanical button click, synthesised — down-click and softer release */
+var clickBuf=null;
+function mechClick(down){
+  if(!actx)return;
+  var t=actx.currentTime;
+  if(!clickBuf){
+    clickBuf=actx.createBuffer(1,actx.sampleRate*0.05,actx.sampleRate);
+    var d=clickBuf.getChannelData(0);
+    for(var i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2.2);
+  }
+  var src=actx.createBufferSource();src.buffer=clickBuf;
+  var bp=actx.createBiquadFilter();bp.type="bandpass";
+  bp.frequency.value=down?2600:1900;bp.Q.value=1.1;
+  var g=actx.createGain();
+  g.gain.setValueAtTime(down?0.5:0.22,t);
+  g.gain.exponentialRampToValueAtTime(0.001,t+0.045);
+  src.connect(bp);bp.connect(g);g.connect(actx.destination);src.start(t);
+  if(down){
+    var o=actx.createOscillator(),og=actx.createGain();
+    o.type="triangle";o.frequency.setValueAtTime(210,t);
+    o.frequency.exponentialRampToValueAtTime(95,t+0.04);
+    og.gain.setValueAtTime(0.12,t);
+    og.gain.exponentialRampToValueAtTime(0.001,t+0.05);
+    o.connect(og);og.connect(actx.destination);o.start(t);o.stop(t+0.06);
+  }
+}
+/* press dip + seam flash + click + haptic on every physical button */
+document.addEventListener("pointerdown",function(e){
+  var btn=e.target.closest?e.target.closest("button"):null;
+  if(!btn||btn.id==="dial")return;
+  buzz(45);ensureCtx();mechClick(true);
+  if(btn.classList.contains("metal-btn")){
+    btn.classList.add("pressed");
+    var well=btn.closest(".well");if(well)well.classList.add("pressing");
+    var clear=function(){
+      btn.classList.remove("pressed");if(well)well.classList.remove("pressing");
+      buzz(25);mechClick(false);
+      btn.removeEventListener("pointerup",clear);
+      btn.removeEventListener("pointerleave",clear);
+      btn.removeEventListener("pointercancel",clear);
+    };
+    btn.addEventListener("pointerup",clear);
+    btn.addEventListener("pointerleave",clear);
+    btn.addEventListener("pointercancel",clear);
+  }
+});
+
+function chanTarget(key,layer){
+  var c=chanL(key,layer);
+  if(!c.on||!state.playing)return 0;
+  return Math.pow(c.vol/10,1.6)*0.95;
+}
+function applyChannel(key,tc,layer){
+  var c=chanL(key,layer);
+  if(c.live&&actx)c.live.gain.gain.setTargetAtTime(chanTarget(key,layer),actx.currentTime,tc||0.22);
+}
+function masterTarget(){
+  var vol=Math.pow(state.master/10,1.5)*0.95;
+  var fade=1;
+  if(state.timerMin>0&&state.timerLeft<30)fade=Math.max(0,state.timerLeft/30);
+  return (state.playing&&activeLayers().length)?vol*fade:0;
+}
+function applyMaster(){
+  if(actx)master.gain.setTargetAtTime(masterTarget(),actx.currentTime,0.09);
+}
+function applyAll(tc){
+  eachLayer(function(k,l){applyChannel(k,tc,l)});
+  applyMaster();
+}
+function chanPos(key,layer){
+  var c=chanL(key,layer);
+  if(!actx||!c.live)return c.posBase%60;
+  return (c.posBase+(actx.currentTime-c.stamp))%60;
+}
+
+/* start (or crossfade to) the channel's selected variant */
+function ensureSource(key,layer){
+  layer=layer||0;
+  var c=chanL(key,layer),file=snd(key).variants[c.variant].file;
+  if(c.live&&c.live.file===file){applyChannel(key,null,layer);return;}
+  c.loading=!(buffers[file]&&buffers[file].buf);
+  refresh();
+  loadBuffer(file).then(function(rec){
+    if(chanL(key,layer).variant!==snd(key).variants.findIndex(function(v){return v.file===file}))return;
+    c.loading=false;
+    var old=c.live;
+    var src=actx.createBufferSource();src.buffer=rec.buf;
+    src.loop=state.loop;src.loopStart=rec.loopStart;src.loopEnd=rec.loopEnd;
+    var g=actx.createGain();g.gain.value=0;
+    src.connect(g);g.connect(master);
+    var span=rec.loopEnd-rec.loopStart;
+    var offset=old?chanPos(key,layer):c.posBase;
+    src.start(0,rec.loopStart+(offset%span));
+    c.posBase=offset%60;c.stamp=actx.currentTime;
+    var entry={src:src,gain:g,file:file};
+    c.live=entry;
+    src.onended=function(){
+      if(c.live===entry&&!state.loop&&c.on){
+        c.on=false;c.live=null;c.posBase=0;
+        if(!activeLayers().length)state.playing=false;
+        refresh();applyAll();
+      }
+    };
+    g.gain.setTargetAtTime(chanTarget(key,layer),actx.currentTime,0.35);
+    if(old){
+      old.gain.gain.setTargetAtTime(0,actx.currentTime,0.35);
+      setTimeout(function(){try{old.src.stop()}catch(e){}},1600);
+    }
+    refresh();
+  }).catch(function(){
+    c.loading=false;
+    if(c.on)showBig("TAP AGAIN","SOUND BLOCKED");
+    refresh();
+  });
+}
+function stopSource(key,layer){
+  var c=chanL(key,layer);
+  if(!c.live)return;
+  var entry=c.live;c.live=null;
+  c.posBase=chanPos(key,layer);
+  entry.gain.gain.setTargetAtTime(0,actx.currentTime,0.28);
+  setTimeout(function(){try{entry.src.stop()}catch(e){}},1400);
+}
+
+/* ================= transport / mixing ================= */
+function setFocus(key){state.focused=key;}
+function toggleSound(key){
+  ensureCtx();setFocus(key);state.goodNight=false;
+  presetIdx=-1;
+  var c=chan(key);
+  if(c.on){
+    c.on=false;stopSource(key);
+    if(!activeLayers().length)state.playing=false;
+  }else{
+    c.on=true;state.playing=true;
+    if(state.timerMin>0&&state.timerLeft<=0)state.timerLeft=state.timerMin*60;
+    ensureSource(key);
+  }
+  refresh();applyAll();
+}
+function pauseAll(){
+  state.playing=false;refresh();applyAll(0.3);
+}
+function resumeAll(){
+  ensureCtx();
+  if(!activeLayers().length){toggleSound(state.focused);return;}
+  state.playing=true;state.goodNight=false;
+  if(state.timerMin>0&&state.timerLeft<=0)state.timerLeft=state.timerMin*60;
+  activeLayers().forEach(function(a){ensureSource(a.key,a.layer)});
+  refresh();applyAll(0.3);
+}
+function stopAll(goodNight){
+  eachLayer(function(k,l,c){
+    if(c.on){c.on=false;stopSource(k,l);}
+    c.posBase=0;
+  });
+  state.playing=false;state.goodNight=!!goodNight;
+  state.timerMin=0;state.timerLeft=0;
+  refresh();applyAll();
+}
+playBtn.addEventListener("click",function(){
+  ensureCtx();
+  if(state.playing)pauseAll();else resumeAll();
+});
+
+/* variant change for the focused sound (crossfades if it's playing) */
+function setVariant(key,idx,announce,layer){
+  layer=layer||0;
+  var s=snd(key),c=chanL(key,layer);
+  c.variant=((idx%s.variants.length)+s.variants.length)%s.variants.length;
+  setFocus(key);
+  buzz([40,45,40]);
+  if(c.on){ensureCtx();ensureSource(key,layer);}
+  if(announce!==false)showBig(s.label+(layer?" 2":""),s.variants[c.variant].name);
+  refresh();
+}
+
+/* ================= sound columns ================= */
+var ICONS={
+  vacuum:'<svg class="snd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15.5 2.8 11 11.5"/><path d="M13.2 4.6l2.6-1.2"/><rect x="7.6" y="10.8" width="7" height="7.6" rx="3.2"/><path d="M4.6 21h14.8"/><path d="M6.4 18.4h11.2l1.2 2.6H5.2z"/></svg>',
+  rain:'<svg class="snd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 15.5a4.4 4.4 0 0 1-.6-8.7A5.6 5.6 0 0 1 17.2 5a4.8 4.8 0 0 1 1.6 9.4"/><path d="M7.5 18.2l-1 2.6M12.2 18.2l-1 2.6M16.9 18.2l-1 2.6"/></svg>',
+  fan:'<svg class="snd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M12 12c.4-3.2 2-5.4 4.6-6.2.6 2.8-.8 5.2-4.6 6.2z"/><path d="M12 12c2.9 1.5 4.2 3.9 4 6.7-2.8-.3-4.5-2.5-4-6.7z"/><path d="M12 12c-3.3 1.7-6 1.6-8.4.1C5.4 9.7 8.1 9 12 12z"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg>',
+  noise:'<svg class="snd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4M8 6.5v11M12 3.5v17M16 7.5v9M20 10.5v3"/></svg>',
+  ocean:'<svg class="snd-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 9.5c2.4-2.6 4.7-2.6 7.1 0s4.7 2.6 7.1 0 3.6-2.2 4.8-1.2"/><path d="M2.5 15.5c2.4-2.6 4.7-2.6 7.1 0s4.7 2.6 7.1 0 3.6-2.2 4.8-1.2"/></svg>'
+};
+var sndEls={};
+SOUNDS.forEach(function(s){
+  var wrap=document.createElement("div");
+  wrap.className="sound";wrap.style.setProperty("--c",s.color);
+  wrap.innerHTML='<div class="well"><span class="seam"></span>'+
+    '<button class="metal-btn" aria-label="'+s.label+' sound. Tap to add or remove from the mix, hold for next variant" aria-pressed="false">'+ICONS[s.key]+'</button></div>'+
+    '<span class="label etched">'+s.label+'</span>'+
+    '<div class="fader" role="slider" tabindex="0" aria-label="'+s.label+' volume" aria-valuemin="0" aria-valuemax="10" aria-valuenow="7">'+
+      '<span class="rail"></span><span class="fill"></span><span class="thumb"></span></div>'+
+    '<span class="volnum etched">7</span>';
+  $("sounds").appendChild(wrap);
+  var btn=wrap.querySelector("button"),fader=wrap.querySelector(".fader");
+  sndEls[s.key]={wrap:wrap,btn:btn,fader:fader,
+    fill:fader.querySelector(".fill"),thumb:fader.querySelector(".thumb"),
+    volnum:wrap.querySelector(".volnum")};
+
+  /* tap toggles in/out of the mix; hold cycles the variant */
+  var holdTimer=0,held=false;
+  btn.addEventListener("pointerdown",function(){
+    held=false;setFocus(s.key);refresh();
+    holdTimer=setTimeout(function(){
+      held=true;ensureCtx();mechClick(true);
+      setVariant(s.key,chan(s.key).variant+1);
+    },480);
+  });
+  ["pointerup","pointerleave","pointercancel"].forEach(function(ev){
+    btn.addEventListener(ev,function(){clearTimeout(holdTimer)});
+  });
+  btn.addEventListener("click",function(){
+    if(held){held=false;return;}
+    toggleSound(s.key);
+  });
+
+  /* per-sound volume fader */
+  var lastStep=Math.round(chan(s.key).vol);
+  function faderSet(e){
+    var r=fader.getBoundingClientRect();
+    var p=1-(e.clientY-r.top)/r.height;
+    setChanVol(s.key,Math.max(0,Math.min(10,p*10)));
+    var step=Math.round(chan(s.key).vol);
+    if(step!==lastStep){lastStep=step;buzz(24);mechClick(false);}
+  }
+  var fading=false;
+  fader.addEventListener("pointerdown",function(e){
+    buzz(40);ensureCtx();setFocus(s.key);fading=true;
+    fader.setPointerCapture(e.pointerId);faderSet(e);refresh();
+  });
+  fader.addEventListener("pointermove",function(e){if(fading)faderSet(e)});
+  fader.addEventListener("pointerup",function(){
+    fading=false;
+    showBig(s.label+" VOL",Math.round(chan(s.key).vol)+" / 10");
+  });
+  fader.addEventListener("wheel",function(e){
+    e.preventDefault();ensureCtx();setFocus(s.key);
+    setChanVol(s.key,chan(s.key).vol+(e.deltaY<0?0.5:-0.5));refresh();
+  },{passive:false});
+  fader.addEventListener("keydown",function(e){
+    if(e.key==="ArrowUp"||e.key==="ArrowRight"){setChanVol(s.key,chan(s.key).vol+1);refresh();e.preventDefault()}
+    if(e.key==="ArrowDown"||e.key==="ArrowLeft"){setChanVol(s.key,chan(s.key).vol-1);refresh();e.preventDefault()}
+  });
+});
+
+/* ================= second layers: two of the same sound ================= */
+var layerRowEls={},layerSig="";
+function addSecond(key){
+  ensureCtx();setFocus(key);state.goodNight=false;presetIdx=-1;
+  var s=snd(key),p=chan(key),c=chanL(key,1);
+  if(c.exists&&c.on){
+    buzz([50,45,50]);
+    showBig(s.label+" \u00d72","2 LAYERS ON");
+    refresh();return;
+  }
+  if(!c.exists){
+    c.exists=true;
+    c.variant=(p.variant+1)%s.variants.length;
+    c.vol=Math.max(3,Math.min(8,p.vol-2));
+    c.posBase=0;
+  }
+  c.on=true;state.playing=true;
+  if(state.timerMin>0&&state.timerLeft<=0)state.timerLeft=state.timerMin*60;
+  ensureSource(key,1);
+  buzz([45,50,45,50,80]);
+  showBig(s.label+" \u00d72",s.variants[c.variant].name);
+  refresh();applyAll();
+}
+$("layer-btn").addEventListener("click",function(){addSecond(state.focused)});
+function toggleLayer2(key){
+  ensureCtx();setFocus(key);state.goodNight=false;presetIdx=-1;
+  var c=chanL(key,1);
+  if(c.on){
+    c.on=false;stopSource(key,1);
+    if(!activeLayers().length)state.playing=false;
+  }else{
+    c.on=true;state.playing=true;
+    if(state.timerMin>0&&state.timerLeft<=0)state.timerLeft=state.timerMin*60;
+    ensureSource(key,1);
+  }
+  refresh();applyAll();
+}
+function removeLayer2(key){
+  var c=chanL(key,1);
+  if(c.on){c.on=false;stopSource(key,1);}
+  c.exists=false;
+  if(!activeLayers().length)state.playing=false;
+  buzz([55,45,70]);
+  showBig(snd(key).label+" \u00d72","REMOVED");
+  refresh();applyAll();
+}
+function paintLayerRow(key){
+  var el=layerRowEls[key];if(!el)return;
+  var c=chanL(key,1),p=c.vol*10;
+  el.fill.style.width=p+"%";
+  el.thumb.style.left=p+"%";
+  el.vol.textContent=Math.round(c.vol);
+  el.hfader.setAttribute("aria-valuenow",String(Math.round(c.vol)));
+}
+function setLayerVol(key,v){
+  var c=chanL(key,1);
+  c.vol=Math.max(0,Math.min(10,Math.round(v*10)/10));
+  paintLayerRow(key);applyChannel(key,0.06,1);refreshScreen();
+}
+function renderLayers(){
+  var keys=SOUNDS.filter(function(s){return chanL(s.key,1).exists}).map(function(s){return s.key});
+  var sig=keys.map(function(k){
+    var c=chanL(k,1);return k+":"+c.variant+":"+(c.on?1:0);
+  }).join("|");
+  var box=$("layers");
+  box.classList.toggle("has",keys.length>0);
+  if(sig===layerSig){keys.forEach(paintLayerRow);return;}
+  layerSig=sig;layerRowEls={};box.innerHTML="";
+  keys.forEach(function(key){
+    var s=snd(key),c=chanL(key,1);
+    var row=document.createElement("div");
+    row.className="layer-row"+(c.on?" on":" off");
+    row.style.setProperty("--c",s.color);
+    row.innerHTML='<div class="layer-title etched"><b>'+s.label+' 2</b> \u00b7 '+s.variants[c.variant].name+'</div>'+
+      '<div class="well"><span class="seam"></span>'+
+      '<button class="metal-btn" aria-label="'+s.label+' second layer on or off" aria-pressed="'+c.on+'">'+ICONS[key]+'</button></div>'+
+      '<div class="layer-mid">'+
+      '<div class="hfader" role="slider" tabindex="0" aria-label="'+s.label+' second layer volume" aria-valuemin="0" aria-valuemax="10" aria-valuenow="'+Math.round(c.vol)+'">'+
+      '<span class="rail"></span><span class="fill"></span><span class="thumb"></span></div></div>'+
+      '<span class="layer-vol etched">'+Math.round(c.vol)+'</span>'+
+      '<button class="layer-btn-sm" data-act="prev" aria-label="'+s.label+' second layer previous variant">\u2039</button>'+
+      '<button class="layer-btn-sm" data-act="next" aria-label="'+s.label+' second layer next variant">\u203a</button>'+
+      '<button class="layer-btn-sm layer-x" data-act="x" aria-label="Remove '+s.label+' second layer">\u2715</button>';
+    box.appendChild(row);
+    var hfader=row.querySelector(".hfader");
+    layerRowEls[key]={row:row,hfader:hfader,fill:hfader.querySelector(".fill"),
+      thumb:hfader.querySelector(".thumb"),vol:row.querySelector(".layer-vol")};
+    row.querySelector(".metal-btn").addEventListener("click",function(){toggleLayer2(key)});
+    row.querySelector('[data-act="prev"]').addEventListener("click",function(){
+      setVariant(key,chanL(key,1).variant-1,true,1);});
+    row.querySelector('[data-act="next"]').addEventListener("click",function(){
+      setVariant(key,chanL(key,1).variant+1,true,1);});
+    row.querySelector('[data-act="x"]').addEventListener("click",function(){removeLayer2(key)});
+    var lastStep=Math.round(c.vol),dragging=false;
+    function hSet(e){
+      var r=hfader.getBoundingClientRect();
+      setLayerVol(key,Math.max(0,Math.min(10,(e.clientX-r.left)/r.width*10)));
+      var step=Math.round(chanL(key,1).vol);
+      if(step!==lastStep){lastStep=step;buzz(24);mechClick(false);}
+    }
+    hfader.addEventListener("pointerdown",function(e){
+      buzz(40);ensureCtx();setFocus(key);dragging=true;
+      hfader.setPointerCapture(e.pointerId);hSet(e);refreshScreen();
+    });
+    hfader.addEventListener("pointermove",function(e){if(dragging)hSet(e)});
+    hfader.addEventListener("pointerup",function(){
+      dragging=false;
+      showBig(s.label+" 2 VOL",Math.round(chanL(key,1).vol)+" / 10");
+    });
+    hfader.addEventListener("keydown",function(e){
+      if(e.key==="ArrowRight"||e.key==="ArrowUp"){setLayerVol(key,chanL(key,1).vol+1);e.preventDefault()}
+      if(e.key==="ArrowLeft"||e.key==="ArrowDown"){setLayerVol(key,chanL(key,1).vol-1);e.preventDefault()}
+    });
+    paintLayerRow(key);
+  });
+}
+function setChanVol(key,v){
+  var c=chan(key);
+  c.vol=Math.max(0,Math.min(10,Math.round(v*10)/10));
+  paintFader(key);applyChannel(key,0.06);refreshScreen();
+}
+function paintFader(key){
+  var c=chan(key),el=sndEls[key],p=c.vol/10*100;
+  el.fill.style.height=p+"%";
+  el.thumb.style.bottom=p+"%";
+  el.thumb.style.setProperty("--fp",p);
+  el.volnum.textContent=Math.round(c.vol);
+  el.fader.setAttribute("aria-valuenow",String(Math.round(c.vol)));
+}
+
+/* variant arrows + dots */
+var dotEls=[];
+(function(){
+  var dots=$("var-dots");
+  for(var i=0;i<5;i++){
+    var b=document.createElement("button");
+    b.setAttribute("aria-label","Variant "+(i+1));
+    (function(idx){b.addEventListener("click",function(){setVariant(state.focused,idx)});})(i);
+    dots.appendChild(b);dotEls.push(b);
+  }
+})();
+$("var-prev").addEventListener("click",function(){setVariant(state.focused,chan(state.focused).variant-1)});
+$("var-next").addEventListener("click",function(){setVariant(state.focused,chan(state.focused).variant+1)});
+
+/* ================= master volume dial ================= */
+var ticks=[];
+(function(){
+  var svg=$("ticks"),NS="http://www.w3.org/2000/svg";
+  for(var i=0;i<=20;i++){
+    var a=(-135+i*13.5)*Math.PI/180,major=i%5===0;
+    var r1=major?43.5:45,r2=48.6;
+    var ln=document.createElementNS(NS,"line");
+    ln.setAttribute("x1",50+r1*Math.sin(a));ln.setAttribute("y1",50-r1*Math.cos(a));
+    ln.setAttribute("x2",50+r2*Math.sin(a));ln.setAttribute("y2",50-r2*Math.cos(a));
+    if(major)ln.setAttribute("stroke-width","2.2");
+    svg.appendChild(ln);ticks.push(ln);
+  }
+})();
+var lastDetent=7,dialing=false;
+function setMaster(v,announce){
+  state.master=Math.max(0,Math.min(10,Math.round(v*10)/10));
+  if(dialing&&Math.round(state.master)!==lastDetent){
+    lastDetent=Math.round(state.master);buzz(28);mechClick(false);
+  }
+  dialRot.style.transform="rotate("+(-135+270*state.master/10)+"deg)";
+  ticks.forEach(function(t,i){t.classList.toggle("lit",i/2<=state.master+0.001)});
+  paintVolBars();applyMaster();refreshScreen();
+  if(announce)showBig("VOLUME",Math.round(state.master)+" / 10");
+}
+/* twist the knob itself: grab anywhere on it and turn — the value follows
+   how far you rotate from where you grabbed, no jump to the touch point */
+var dialGrab=null;
+function pointerDeg(e){
+  var r=dial.getBoundingClientRect();
+  var dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
+  if(Math.hypot(dx,dy)<r.width*0.13)return null;
+  return Math.atan2(dx,-dy)*180/Math.PI;
+}
+dial.addEventListener("pointerdown",function(e){
+  buzz(45);
+  ensureCtx();dialing=true;
+  dial.setPointerCapture(e.pointerId);
+  var deg=pointerDeg(e);
+  dialGrab={deg:deg,master:state.master,turned:0};
+});
+dial.addEventListener("pointermove",function(e){
+  if(!dialing||!dialGrab)return;
+  var deg=pointerDeg(e);
+  if(deg===null)return;
+  if(dialGrab.deg===null){dialGrab.deg=deg;dialGrab.master=state.master;return;}
+  var delta=deg-dialGrab.deg;
+  while(delta>180)delta-=360;
+  while(delta<-180)delta+=360;
+  dialGrab.turned+=delta;
+  dialGrab.deg=deg;
+  setMaster(dialGrab.master+dialGrab.turned/270*10,false);
+});
+function dialRelease(){
+  if(!dialing)return;
+  dialing=false;dialGrab=null;buzz(30);
+  showBig("VOLUME",Math.round(state.master)+" / 10");
+}
+dial.addEventListener("pointerup",dialRelease);
+dial.addEventListener("pointercancel",dialRelease);
+dial.addEventListener("wheel",function(e){
+  e.preventDefault();ensureCtx();
+  setMaster(state.master+(e.deltaY<0?0.5:-0.5),true);
+},{passive:false});
+dial.addEventListener("keydown",function(e){
+  if(e.key==="ArrowUp"||e.key==="ArrowRight"){setMaster(state.master+1,true);e.preventDefault()}
+  if(e.key==="ArrowDown"||e.key==="ArrowLeft"){setMaster(state.master-1,true);e.preventDefault()}
+});
+
+/* ================= timer / loop / dim ================= */
+function timerLabel(m){return m===0?"TIMER OFF":m===60?"1 HOUR":m===120?"2 HOURS":m+" MIN"}
+function timerShort(m){return m===0?"OFF":m===120?"2H":m+"M"}
+function setTimer(m){
+  ensureCtx();
+  state.timerMin=m;state.timerLeft=m*60;
+  buzz(50);
+  showBig("TIMER",timerLabel(m));
+  refresh();applyMaster();
+}
+function cycleTimer(){
+  var i=TIMERS.indexOf(state.timerMin);
+  setTimer(TIMERS[(i+1)%TIMERS.length]);
+}
+screenEl.addEventListener("click",cycleTimer);
+$("timer-btn").addEventListener("click",cycleTimer);
+$("loop-btn").addEventListener("click",function(){
+  state.loop=!state.loop;
+  eachLayer(function(k,l,c){if(c.live)c.live.src.loop=state.loop;});
+  this.classList.toggle("sel",state.loop);
+  this.setAttribute("aria-pressed",String(state.loop));
+  showBig("LOOP",state.loop?"ON":"OFF");
+  refreshScreen();
+});
+var dimLabels=["DIM","NIGHT","BRIGHT"];
+$("dim-btn").addEventListener("click",function(){
+  state.dim=(state.dim+1)%3;
+  document.body.classList.toggle("dim1",state.dim===1);
+  document.body.classList.toggle("dim2",state.dim===2);
+  $("dim-val").textContent=dimLabels[state.dim];
+  this.classList.toggle("sel",state.dim>0);
+});
+
+/* ================= presets ================= */
+var PRESETS=[
+  {name:"DEEP SLEEP", mix:{rain:[0,6],noise:[0,5]}},
+  {name:"CABIN RAIN", mix:{rain:[3,7],fan:[0,3]}},
+  {name:"OCEAN NIGHT",mix:{ocean:[1,7],noise:[3,4]}},
+  {name:"STORM",      mix:{rain:[4,6],ocean:[3,4]}},
+  {name:"FAN ROOM",   mix:{fan:[2,7],noise:[1,3]}},
+  {name:"VACUUM HUM", mix:{vacuum:[3,6],noise:[0,3]}}
+];
+var presetIdx=-1;
+function applyPreset(i){
+  ensureCtx();state.goodNight=false;
+  presetIdx=((i%PRESETS.length)+PRESETS.length)%PRESETS.length;
+  var p=PRESETS[presetIdx];
+  SOUNDS.forEach(function(s){
+    var c2=chanL(s.key,1);
+    if(c2.on){c2.on=false;stopSource(s.key,1);}
+    c2.exists=false;
+  });
+  SOUNDS.forEach(function(s){
+    var c=chan(s.key),m=p.mix[s.key];
+    if(m){
+      c.variant=m[0];c.vol=m[1];
+      if(!c.on){c.on=true;}
+      ensureSource(s.key);
+    }else if(c.on){c.on=false;stopSource(s.key);}
+  });
+  state.playing=true;
+  setFocus(Object.keys(p.mix)[0]);
+  if(state.timerMin>0&&state.timerLeft<=0)state.timerLeft=state.timerMin*60;
+  buzz([45,50,45]);
+  showBig("PRESET "+(presetIdx+1)+"/"+PRESETS.length,p.name);
+  refresh();applyAll();
+}
+$("preset-btn").addEventListener("click",function(){applyPreset(presetIdx+1)});
+function syncPresetUI(){
+  var on=presetIdx>=0,left=PRESETS.length-1-presetIdx;
+  $("preset-val").textContent=on?PRESETS[presetIdx].name:"OFF";
+  $("preset-count").textContent=on
+    ?(presetIdx+1)+" OF "+PRESETS.length+" · "+(left>0?left+" MORE":"LAST ONE")
+    :PRESETS.length+" PRESETS";
+  $("preset-btn").classList.toggle("sel",on);
+  $("preset-off-btn").disabled=!on;
+}
+function presetOff(){
+  if(presetIdx<0)return;
+  presetIdx=-1;state.goodNight=false;
+  eachLayer(function(k,l,c){
+    if(c.on){c.on=false;stopSource(k,l);}
+  });
+  state.playing=false;
+  buzz([50,45,70]);
+  showBig("PRESET","OFF");
+  refresh();applyAll();
+}
+$("preset-off-btn").addEventListener("click",presetOff);
+
+/* ================= finish + screen mode ================= */
+var THEME_NAMES={silver:"SILVER CHROME",red:"RED CHROME",blue:"BLUE CHROME",black:"BLACK CHROME",violet:"VIOLET CHROME",teal:"TEAL CHROME",gold:"GOLD CHROME",rose:"ROSE CHROME"};
+document.querySelectorAll(".swatch").forEach(function(sw){
+  sw.addEventListener("click",function(){
+    state.theme=sw.getAttribute("data-theme");
+    document.body.setAttribute("data-theme",state.theme);
+    document.querySelectorAll(".swatch").forEach(function(x){
+      x.classList.toggle("sel",x===sw);
+    });
+    buzz(50);
+    showBig("FINISH",THEME_NAMES[state.theme]);
+  });
+});
+$("screen-btn").addEventListener("click",function(){
+  state.screenMode=state.screenMode==="dark"?"light":"dark";
+  document.body.setAttribute("data-screen",state.screenMode);
+  $("screen-val").textContent=state.screenMode==="dark"?"DARK":"LIGHT";
+  this.classList.toggle("sel",state.screenMode==="light");
+  buzz(50);
+  showBig("SCREEN",state.screenMode.toUpperCase()+" MODE");
+  refreshScreen();
+});
+
+/* ================= screen ================= */
+var bigTimer=null;
+function showBig(t,s){
+  var big=$("scr-big");
+  big.querySelector(".t").textContent=t;
+  big.querySelector(".s").textContent=s;
+  big.classList.add("show");screenEl.classList.add("big");
+  clearTimeout(bigTimer);
+  bigTimer=setTimeout(function(){big.classList.remove("show");screenEl.classList.remove("big")},1600);
+}
+function fmt(sec){
+  sec=Math.max(0,Math.floor(sec));
+  var m=Math.floor(sec/60),s=sec%60;
+  return m+":"+(s<10?"0":"")+s;
+}
+function fmtLeft(sec){
+  sec=Math.ceil(sec);
+  var h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;
+  if(h>0)return h+":"+(m<10?"0":"")+m+":"+(s<10?"0":"")+s;
+  return m+":"+(s<10?"0":"")+s;
+}
+var scrVol=$("scr-volbars");
+var VOL_COLORS=["#2fd8c8","#3ddc84","#8ee63d","#d8e63d","#ffd23d","#ffb042","#ff8a3d","#ff6b6b","#ff4d8a","#a86eff"];
+for(var i=0;i<10;i++){
+  var vb=document.createElement("i");
+  vb.style.background=VOL_COLORS[i];vb.style.color=VOL_COLORS[i];
+  scrVol.appendChild(vb);
+}
+/* mix meter chips on the screen, one per sound in its colour */
+var mixEls={};
+SOUNDS.forEach(function(s){
+  mixEls[s.key]=[0,1].map(function(layer){
+    var chip=document.createElement("span");
+    chip.className="mix-chip";
+    chip.style.setProperty("--mc",s.color);
+    chip.innerHTML='<span class="mc-label">'+s.short+(layer?"2":"")+'</span>'+
+      '<span class="mc-track"><span class="mc-fill"></span></span>';
+    $("scr-mix").appendChild(chip);
+    return {chip:chip,fill:chip.querySelector(".mc-fill"),label:chip.querySelector(".mc-label")};
+  });
+});
+function paintVolBars(){
+  var n=Math.round(state.master);
+  Array.prototype.forEach.call(scrVol.children,function(el,j){el.classList.toggle("on",j<n)});
+}
+function accentOf(s){return state.screenMode==="light"?s.dark:s.color;}
+function refreshScreen(){
+  var f=snd(state.focused),fc=chan(state.focused);
+  var accent=accentOf(f);
+  screenEl.style.setProperty("--sc",accent);
+  document.documentElement.style.setProperty("--accent",f.color);
+  device.style.setProperty("--fc",f.color);
+  var act=activeKeys(),actL=activeLayers();
+  if(state.goodNight&&!actL.length){
+    $("scr-name").textContent="SLEEP";
+    $("scr-time").textContent="GOOD NIGHT";
+  }else if(!actL.length){
+    $("scr-name").textContent=f.variants[fc.variant].name;
+    $("scr-time").textContent=f.label+" · VOL "+Math.round(fc.vol);
+  }else if(actL.length===1){
+    var a0=actL[0],s=snd(a0.key),c=chanL(a0.key,a0.layer);
+    $("scr-name").textContent=s.variants[c.variant].name;
+    $("scr-time").textContent=c.loading?"LOADING…":
+      fmt(chanPos(a0.key,a0.layer))+" / 1:00 · VOL "+Math.round(c.vol);
+  }else{
+    $("scr-name").textContent="MIX · "+actL.length+" SOUNDS";
+    $("scr-time").textContent=f.variants[fc.variant].name;
+  }
+  var prog=$("scr-progress").firstElementChild;
+  var fLayer=fc.on?0:(chanL(state.focused,1).on?1:-1);
+  prog.style.width=(fLayer>=0?chanPos(state.focused,fLayer)/60*100:0)+"%";
+  prog.style.background=act.length>1
+    ?"linear-gradient(90deg,"+act.map(function(k){return snd(k).color}).join(",")+")"
+    :"linear-gradient(90deg,#ffb042,#56aaff,#3ddc84,#a86eff,#2fd8c8)";
+  $("scr-mix").classList.toggle("has-on",actL.length>0);
+  eachLayer(function(k,l,c){
+    var s2=snd(k),m=mixEls[k][l];
+    m.chip.style.setProperty("--mc",accentOf(s2));
+    m.chip.classList.toggle("on",c.on&&state.playing);
+    m.chip.classList.toggle("paused",c.on&&!state.playing);
+    m.chip.classList.toggle("focused",state.focused===k&&l===0);
+    m.fill.style.width=(c.vol*10)+"%";
+    m.label.textContent=s2.short+(l?"2":"")+(c.on?" "+Math.round(c.vol):"");
+  });
+  var loopEl=$("scr-loop");
+  loopEl.hidden=!actL.length;
+  loopEl.classList.toggle("off",!state.loop);
+  $("scr-glyph").textContent=actL.length?(state.playing?"❚❚":"▶"):"";
+  var tEl=$("scr-timer");
+  if(state.timerMin>0){
+    tEl.textContent="◷ "+(state.playing||state.timerLeft<state.timerMin*60?
+      fmtLeft(state.timerLeft):timerLabel(state.timerMin));
+    tEl.classList.toggle("fading",state.timerLeft<30&&state.playing);
+  }else{tEl.textContent="";tEl.classList.remove("fading")}
+  $("spk-waves").style.display=state.master===0?"none":"";
+  $("spk-x").style.display=state.master===0?"":"none";
+  /* variant bar */
+  var vn=$("var-name");
+  vn.innerHTML=f.label+" · <b>"+f.variants[fc.variant].name+"</b>";
+  var vnLen=f.label.length+f.variants[fc.variant].name.length+3;
+  vn.style.fontSize=Math.max(2.6,Math.min(3.5,73/vnLen))+"cqw";
+  dotEls.forEach(function(d,j){d.classList.toggle("sel",j===fc.variant)});
+}
+function refresh(){
+  SOUNDS.forEach(function(s){
+    var anyOn=chanL(s.key,0).on||chanL(s.key,1).on;
+    sndEls[s.key].wrap.classList.toggle("on",anyOn&&state.playing);
+    sndEls[s.key].wrap.classList.toggle("paused",anyOn&&!state.playing);
+    sndEls[s.key].wrap.classList.toggle("focused",state.focused===s.key);
+    sndEls[s.key].btn.setAttribute("aria-pressed",String(anyOn));
+    paintFader(s.key);
+  });
+  renderLayers();
+  var fSecond=chanL(state.focused,1);
+  $("layer-btn").classList.toggle("sel",fSecond.exists);
+  $("layer-btn").setAttribute("aria-label",fSecond.exists
+    ?snd(state.focused).label+" already has a second layer. Its row is below"
+    :"Add a second "+snd(state.focused).label.toLowerCase()+" with its own variant and volume");
+  var act=activeLayers();
+  playWrap.classList.toggle("on",state.playing&&act.length>0);
+  playWrap.classList.toggle("paused",act.length>0&&!state.playing);
+  playGlyph.innerHTML=(state.playing&&act.length)
+    ?'<svg viewBox="0 0 24 24" width="52%" height="52%" fill="currentColor" aria-hidden="true"><rect x="5.5" y="4" width="4.6" height="16" rx="1.2"/><rect x="13.9" y="4" width="4.6" height="16" rx="1.2"/></svg>'
+    :'<svg viewBox="0 0 24 24" width="56%" height="56%" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15c0 .8.9 1.3 1.6.9l11-7.5c.6-.4.6-1.4 0-1.8l-11-7.5C7.9 3.2 7 3.7 7 4.5z"/></svg>';
+  playBtn.setAttribute("aria-label",state.playing?"Pause":"Play");
+  document.body.classList.toggle("playing",state.playing&&act.length>0);
+  $("timer-btn").classList.toggle("sel",state.timerMin>0);
+  syncKeepAlive();
+  $("timer-val").textContent=timerShort(state.timerMin);
+  syncPresetUI();
+  refreshScreen();
+  if("mediaSession" in navigator){
+    try{
+      var title=act.length===1
+        ?snd(act[0].key).variants[chanL(act[0].key,act[0].layer).variant].name.toLowerCase().replace(/\b\w/g,function(ch){return ch.toUpperCase()})+" — Sleep Player"
+        :act.length>1?"Mix of "+act.length+" — Sleep Player":"Sleep Sounds";
+      navigator.mediaSession.metadata=new MediaMetadata({title:title,artist:"Sleep Player"});
+      navigator.mediaSession.playbackState=state.playing?"playing":"paused";
+    }catch(e){}
+  }
+}
+if("mediaSession" in navigator){
+  try{
+    navigator.mediaSession.setActionHandler("play",function(){resumeAll()});
+    navigator.mediaSession.setActionHandler("pause",function(){if(state.playing)pauseAll()});
+    navigator.mediaSession.setActionHandler("stop",function(){stopAll(false)});
+  }catch(e){}
+}
+/* background play: a near-silent looping media element keeps the OS media
+   session (and this page's audio) alive when the app is backgrounded or the
+   screen is off; WebAudio itself is never suspended on hide. */
+var keepAlive=null;
+function syncKeepAlive(){
+  var should=state.playing&&activeLayers().length>0;
+  if(should&&!keepAlive){
+    try{
+      var sr=8000,n=sr,buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
+      var wstr=function(o,str){for(var i=0;i<str.length;i++)v.setUint8(o+i,str.charCodeAt(i));};
+      wstr(0,"RIFF");v.setUint32(4,36+n*2,true);wstr(8,"WAVEfmt ");
+      v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+      v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);
+      v.setUint16(32,2,true);v.setUint16(34,16,true);
+      wstr(36,"data");v.setUint32(40,n*2,true);
+      keepAlive=new Audio(URL.createObjectURL(new Blob([buf],{type:"audio/wav"})));
+      keepAlive.loop=true;keepAlive.volume=0.01;
+    }catch(e){keepAlive=null;}
+  }
+  if(keepAlive){
+    if(should){var pr=keepAlive.play();if(pr&&pr.catch)pr.catch(function(){});}
+    else keepAlive.pause();
+  }
+}
+document.addEventListener("visibilitychange",function(){
+  if(!document.hidden&&state.playing&&actx&&actx.state==="suspended")actx.resume();
+});
+
+/* ================= retro screen projection per sound (layered for mixes) ================= */
+var viz=$("scr-viz"),vctx=viz.getContext("2d"),vizT=0;
+var drops=[],motes=[];
+for(var di=0;di<80;di++)drops.push({x:Math.random(),y:Math.random(),s:.35+Math.random()*.8,l:.03+Math.random()*.07});
+for(var mi=0;mi<46;mi++)motes.push({a:Math.random()*6.283,r:.25+Math.random()*.95,s:.5+Math.random()});
+function sizeViz(){
+  var r=viz.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);
+  var w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);
+  if(viz.width!==w||viz.height!==h){viz.width=w;viz.height=h;}
+}
+function drawLayer(key,alpha,W,H,t){
+  var c=vctx,s=snd(key),i,x,y;
+  var col=accentOf(s);
+  c.save();
+  c.globalAlpha=alpha;
+  c.strokeStyle=col;c.fillStyle=col;
+  c.shadowColor=col;c.shadowBlur=state.screenMode==="light"?H*0.015:H*0.045;
+  c.lineCap="round";
+  if(key==="rain"){
+    c.lineWidth=Math.max(1.2,H*.011);
+    drops.forEach(function(d){
+      var yy=((d.y+t*d.s)%1.15-.07)*H,xx=d.x*W+yy*.06;
+      c.globalAlpha=alpha*(.25+d.s*.55);
+      c.beginPath();c.moveTo(xx,yy);c.lineTo(xx-H*.018,yy+d.l*H);c.stroke();
+    });
+  }else if(key==="fan"){
+    var cx=W*.5,cy=H*.5,R=Math.min(W,H)*.38;
+    c.globalAlpha=alpha*.9;c.lineWidth=Math.max(1.5,H*.014);
+    c.beginPath();c.arc(cx,cy,R,0,6.283);c.stroke();
+    c.beginPath();c.arc(cx,cy,R*.16,0,6.283);c.fill();
+    for(i=0;i<3;i++){
+      var a=t*7+i*2.094;
+      c.beginPath();
+      c.moveTo(cx,cy);
+      c.quadraticCurveTo(cx+Math.cos(a+.7)*R*.62,cy+Math.sin(a+.7)*R*.62,
+                         cx+Math.cos(a)*R*.94,cy+Math.sin(a)*R*.94);
+      c.quadraticCurveTo(cx+Math.cos(a-.55)*R*.55,cy+Math.sin(a-.55)*R*.55,cx,cy);
+      c.globalAlpha=alpha*.5;c.fill();
+    }
+  }else if(key==="ocean"){
+    for(var wv=0;wv<4;wv++){
+      var base=H*(.52+wv*.13),amp=H*(.045+wv*.014);
+      c.globalAlpha=alpha*(.95-wv*.18);
+      c.lineWidth=Math.max(1.5,H*.016);
+      c.beginPath();
+      for(x=0;x<=W;x+=5){
+        y=base+Math.sin(x/W*7.5+t*(1.5-wv*.18)+wv*1.4)*amp
+             +Math.sin(x/W*17-t*2.2+wv)*amp*.35;
+        x===0?c.moveTo(x,y):c.lineTo(x,y);
+      }
+      c.stroke();
+      if(wv===3){c.lineTo(W,H);c.lineTo(0,H);c.closePath();
+        c.globalAlpha=alpha*.16;c.fill();}
+    }
+  }else if(key==="noise"){
+    var n=420,sz=Math.max(1.4,H*.014);
+    for(i=0;i<n;i++){
+      c.globalAlpha=alpha*(.12+Math.random()*.6);
+      c.fillRect(Math.random()*W,Math.random()*H,sz,sz);
+    }
+    c.globalAlpha=alpha*.8;c.lineWidth=Math.max(1.5,H*.013);
+    c.beginPath();
+    for(x=0;x<=W;x+=4){
+      y=H*.8+(Math.random()-.5)*H*.13;x===0?c.moveTo(x,y):c.lineTo(x,y);
+    }
+    c.stroke();
+  }else if(key==="vacuum"){
+    var vx=W*.5,vy=H*.5,VR=Math.min(W,H)*.4;
+    c.lineWidth=Math.max(1.5,H*.014);
+    for(i=0;i<3;i++){
+      c.globalAlpha=alpha*(.85-i*.18);
+      c.beginPath();
+      for(var p=0;p<=1.001;p+=.045){
+        var ang=t*4.4+i*2.094+p*4.6,rr=VR*(1-p*.88);
+        x=vx+Math.cos(ang)*rr;y=vy+Math.sin(ang)*rr*.92;
+        p===0?c.moveTo(x,y):c.lineTo(x,y);
+      }
+      c.stroke();
+    }
+    motes.forEach(function(m){
+      var rr=((m.r-t*.14*m.s)%1+1)%1,ang=m.a+t*2.6;
+      c.globalAlpha=alpha*(.25+rr*.7);
+      c.beginPath();
+      c.arc(vx+Math.cos(ang)*rr*VR*1.15,vy+Math.sin(ang)*rr*VR*1.05,
+            Math.max(1,H*.011*(1.2-rr*.6)),0,6.283);c.fill();
+    });
+    c.globalAlpha=alpha;
+    c.beginPath();c.arc(vx,vy,H*.055,0,6.283);c.fill();
+  }
+  c.restore();
+}
+function drawViz(dt){
+  sizeViz();
+  if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches)vizT+=dt*(state.playing?1:0.35);
+  var W=viz.width,H=viz.height,c=vctx;
+  c.clearRect(0,0,W,H);
+  var act=activeKeys();
+  if(!act.length){ /* idle: five slow phosphor waves, one colour per sound, + moon */
+    c.save();
+    c.lineCap="round";
+    c.lineWidth=Math.max(1.5,H*.012);
+    SOUNDS.forEach(function(s,si){
+      var col=accentOf(s);
+      c.globalAlpha=.27;c.strokeStyle=col;c.shadowColor=col;c.shadowBlur=H*0.04;
+      c.beginPath();
+      for(var x=0;x<=W;x+=6){
+        var y=H*(.5+si*.042)+Math.sin(x/W*9+vizT*.7+si*1.25)*H*.04;
+        x===0?c.moveTo(x,y):c.lineTo(x,y);
+      }
+      c.stroke();
+    });
+    c.globalAlpha=.8;c.fillStyle="#ffd98a";c.shadowColor="#ffb042";c.shadowBlur=H*0.06;
+    c.beginPath();c.arc(W*.72,H*.2,H*.075,0,6.283);c.fill();
+    c.restore();
+    return;
+  }
+  act.forEach(function(key){
+    var base=state.playing?1:.45;
+    var vol=Math.max(chanL(key,0).on?chanL(key,0).vol:0,
+                     chanL(key,1).on?chanL(key,1).vol:0);
+    var a=base*(0.35+0.65*vol/10);
+    if(key!==state.focused)a*=0.55;
+    drawLayer(key,a,W,H,vizT);
+  });
+}
+/* ================= tick: timer + screen ================= */
+var lastT=performance.now(),screenAcc=0;
+function tick(now){
+  var dt=Math.min(0.1,(now-lastT)/1000);lastT=now;
+  if(state.playing&&activeLayers().length&&state.timerMin>0){
+    state.timerLeft-=dt;
+    if(state.timerLeft<=0){
+      stopAll(true);showBig("SLEEP","GOOD NIGHT");buzz([70,80,70,80,120]);
+    }else if(state.timerLeft<31)applyMaster();
+  }
+  screenAcc+=dt;
+  if(screenAcc>0.25){screenAcc=0;refreshScreen()}
+  drawViz(dt);
+  requestAnimationFrame(tick);
+}
+
+/* ================= keyboard ================= */
+document.addEventListener("keydown",function(e){
+  var keyIdx="1234567890-".indexOf(e.key);
+  if(keyIdx>=0&&keyIdx<SOUNDS.length)toggleSound(SOUNDS[keyIdx].key);
+  else if(e.key==="+")addSecond(state.focused);
+  else if(e.key===" "&&document.activeElement===document.body){e.preventDefault();playBtn.click()}
+  else if(e.key==="ArrowUp"&&document.activeElement===document.body){ensureCtx();setMaster(state.master+1,true)}
+  else if(e.key==="ArrowDown"&&document.activeElement===document.body){ensureCtx();setMaster(state.master-1,true)}
+  else if(e.key==="[")setVariant(state.focused,chan(state.focused).variant-1);
+  else if(e.key==="]")setVariant(state.focused,chan(state.focused).variant+1);
+  else if(e.key==="t"||e.key==="T")cycleTimer();
+  else if(e.key==="d"||e.key==="D")$("dim-btn").click();
+  else if(e.key==="l"||e.key==="L")$("loop-btn").click();
+  else if(e.key==="p"||e.key==="P")applyPreset(presetIdx+1);
+});
+document.addEventListener("pointerdown",function(){ensureCtx()},{once:true});
+
+setMaster(7,false);
+refresh();
+requestAnimationFrame(tick);
+</script>
+<script>
+(function(){
+  try{
+    if(!("serviceWorker" in navigator))return;
+    var h=location.hostname;
+    if(!(h.slice(-10)===".github.io"||h==="localhost"||h==="127.0.0.1"))return;
+    window.addEventListener("load",function(){
+      try{navigator.serviceWorker.register("sw.js").catch(function(){});}catch(e){}
+    });
+  }catch(e){}
+})();
+</script>
+</body>
+</html>
