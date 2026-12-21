@@ -19,8 +19,12 @@
     margin:0;color:#e8e2d8;overflow:hidden;
     font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",sans-serif;
     background:#000;
+    padding-top:env(safe-area-inset-top,0px);
     padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
-    --avail-h:calc(100dvh - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    --avail-h:calc(100dvh - env(safe-area-inset-top,0px)
+      - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    /* black border left around the player on every side */
+    --border:clamp(14px,4.5vw,26px);
 
     /* ---- chrome finish palettes (silver default) ---- */
     --m-hi:#dde4e9; --m-light:#bfc9d1; --m-mid:#7c8892; --m-dark:#49545d; --m-deep:#21292f;
@@ -81,17 +85,18 @@
   }
 
   #app{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;
-    justify-content:center;padding:3px 0}
+    justify-content:center;padding:0}
 
   /* ================= the player, straight-on, full height ================= */
-  /* Fill the phone edge to edge: full width, full height, no pixel cap
-     (the old 478px cap left the player half-size on wide-layout
-     viewports). Width is only held back when the viewport is too short
-     for the controls (~189cqw of content); the grille flexes taller
-     on tall screens instead of leaving black bars. */
+  /* Big on the phone but not edge to edge: a bit of black border all
+     around (roughly even on a tall phone). Width is only held back
+     further when the viewport is too short for the controls
+     (~189cqw of content); the grille flexes taller on tall screens. */
   #stage{flex:none;container-type:inline-size;
-    width:min(99vw,calc((var(--avail-h) - 6px)*0.529));
-    height:min(calc(var(--avail-h) - 6px),calc(99vw*2.28))}
+    width:min(calc(100vw - var(--border)*2),
+              calc((var(--avail-h) - var(--border)*2)*0.529));
+    height:min(calc(var(--avail-h) - var(--border)*2),
+               calc((100vw - var(--border)*2)*2.28))}
   #device{position:relative;width:100%;height:100%;
     border-radius:8cqw;
     padding:4.8cqw 5.2cqw 3.4cqw;
@@ -720,7 +725,7 @@ var screenEl=$("screen"),playWrap=$("play-wrap"),playBtn=$("play-btn"),
 
 var state={
   playing:false, focused:"rain",
-  master:7, timerMin:0, timerLeft:0,
+  master:7, timerMin:0, timerLeft:0, timerEndAt:0,
   loop:true, dim:0, goodNight:false,
   theme:"silver", screenMode:"dark",
   channels:{}
@@ -756,51 +761,137 @@ function buzz(p){
 }
 
 /* ================= audio: gapless WebAudio loops, one channel per sound ================= */
-var actx=null,master=null,buffers={};
+var actx=null; /* WebAudio is ONLY for the mechanical button clicks now.
+   The sounds themselves play through HTMLAudioElements (below): Android
+   suspends a WebAudio context when the app is backgrounded / screen off,
+   which is why playback used to stop on leaving the app. A playing media
+   element keeps going in the background and owns the lock-screen /
+   notification media controls via the Media Session API. */
+var blobUrls={},mediaEntries=[],rampTimer=0;
 /* All 25 loops embedded (Ogg Opus, base64) so this single file is fully
    standalone / offline-capable when exported or hosted as a PWA.
    Note: older Safari cannot decode Ogg Opus; if iOS support is needed,
    embed the .m4a set as a fallback (kept out here to hold file size down). */
 var EMBEDDED_AUDIO=window.AUDIO_DATA||{};
-function embeddedArrayBuffer(file){
+function embeddedBlobUrl(file){
+  if(blobUrls[file])return blobUrls[file];
   var b64=EMBEDDED_AUDIO[file];
-  if(!b64)return Promise.reject(new Error("missing embedded audio: "+file));
-  return Promise.resolve().then(function(){
-    var bin=atob(b64),bytes=new Uint8Array(bin.length);
-    for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
-    return bytes.buffer;
-  });
+  if(!b64)throw new Error("missing embedded audio: "+file);
+  var bin=atob(b64),bytes=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  blobUrls[file]=URL.createObjectURL(new Blob([bytes],{type:"audio/ogg"}));
+  return blobUrls[file];
 }
 
 function ensureCtx(){
   if(!actx){
     var AC=window.AudioContext||window.webkitAudioContext;
-    actx=new AC();
-    master=actx.createGain();master.gain.value=0;
-    var comp=actx.createDynamicsCompressor();
-    comp.threshold.value=-14;comp.knee.value=18;comp.ratio.value=6;
-    comp.attack.value=0.01;comp.release.value=0.3;
-    master.connect(comp);comp.connect(actx.destination);
+    if(AC)actx=new AC();
   }
-  if(actx.state==="suspended")actx.resume();
+  if(actx&&actx.state==="suspended")actx.resume();
 }
-function loadBuffer(file){
-  if(buffers[file])return buffers[file].promise;
-  var rec={buf:null,loopStart:0,loopEnd:60,promise:null};
-  buffers[file]=rec;
-  rec.promise=embeddedArrayBuffer(file)
-    .then(function(ab){return actx.decodeAudioData(ab)})
-    .then(function(buf){
-      rec.buf=buf;
-      var d=buf.getChannelData(0),sr=buf.sampleRate,lim=Math.floor(sr*0.3),i;
-      for(i=0;i<lim&&Math.abs(d[i])<0.0015;i++){}
-      rec.loopStart=i/sr;
-      for(i=d.length-1;i>d.length-lim&&Math.abs(d[i])<0.0015;i--){}
-      rec.loopEnd=(i+1)/sr;
-      return rec;
+
+/* ---- media-element playback (background-safe) ---- */
+function playEntry(entry){
+  if(!entry||entry.playPending||!entry.el.paused)return;
+  entry.intentional=false;entry.playPending=true;
+  var pr;
+  try{pr=entry.el.play();}catch(e){entry.playPending=false;return;}
+  if(pr&&pr.then)pr.then(function(){entry.playPending=false;},
+    function(){
+      entry.playPending=false;
+      var c=chanL(entry.key,entry.layer);
+      c.loading=false;
+      if(c.on&&state.playing&&!document.hidden)showBig("TAP AGAIN","SOUND BLOCKED");
+      refreshScreen();
     });
-  rec.promise.catch(function(){delete buffers[file];});
-  return rec.promise;
+  else entry.playPending=false;
+}
+/* fade an element out, then pause and drop it */
+function retireEntry(entry){
+  if(!entry||entry.retired)return;
+  entry.retired=true;entry.target=0;entry.pauseWhenSilent=true;
+  startRamp();
+  setTimeout(function(){
+    entry.intentional=true;
+    try{entry.el.pause();}catch(e){}
+    var i=mediaEntries.indexOf(entry);
+    if(i>=0)mediaEntries.splice(i,1);
+  },2600);
+}
+/* smooth volume ramps for fades / crossfades / timer fade-out.
+   An interval, not rAF, so it is not tied to painting. */
+function startRamp(){
+  if(rampTimer)return;
+  rampTimer=setInterval(function(){
+    var busy=false;
+    for(var i=mediaEntries.length-1;i>=0;i--){
+      var e=mediaEntries[i],v=e.el.volume,d=e.target-v;
+      if(Math.abs(d)>0.004){
+        busy=true;
+        e.el.volume=Math.max(0,Math.min(1,v+d*(e.rampK||0.18)));
+      }else if(v!==e.target){
+        e.el.volume=e.target;
+      }
+      if(e.target<=0.001&&e.el.volume<0.01){
+        e.el.volume=0;
+        if(e.pauseWhenSilent&&!e.el.paused){
+          e.intentional=true;
+          try{e.el.pause();}catch(err){}
+        }
+        if(e.retired&&e.el.paused)mediaEntries.splice(i,1);
+      }
+    }
+    if(!busy){clearInterval(rampTimer);rampTimer=0;}
+  },40);
+}
+/* if we are meant to be playing, make sure every live element really is.
+   Called on hide (leaving the app / screen off) and on return: the media
+   elements should simply keep playing, this only repairs a browser pause. */
+function assertPlaying(){
+  if(!state.playing)return;
+  activeLayers().forEach(function(a){
+    var c=chanL(a.key,a.layer);
+    if(c.live&&c.live.el.paused)playEntry(c.live);
+  });
+  syncMediaSession();
+}
+
+/* ---- sleep timer on a wall-clock deadline, so it still fires (and fades)
+   while the app is in the background and rAF is stopped ---- */
+var timerWake=0;
+function updateTimerLeft(){
+  if(state.timerEndAt)
+    state.timerLeft=Math.max(0,(state.timerEndAt-Date.now())/1000);
+}
+function scheduleTimerWake(){
+  clearTimeout(timerWake);
+  if(!state.timerEndAt)return;
+  var ms=state.timerEndAt-Date.now();
+  var delay=ms>31000?ms-30000:Math.min(ms,1000);
+  timerWake=setTimeout(onTimerWake,Math.max(50,delay));
+}
+function onTimerWake(){
+  updateTimerLeft();
+  if(state.playing&&state.timerMin>0&&state.timerLeft<=0){expireTimer();return;}
+  if(state.timerLeft<31)applyAll();
+  scheduleTimerWake();
+}
+function expireTimer(){
+  if(state.timerMin<=0)return;
+  stopAll(true);showBig("SLEEP","GOOD NIGHT");buzz([70,80,70,80,120]);
+}
+function syncTimerClock(){
+  if(state.playing&&activeLayers().length&&state.timerMin>0){
+    if(!state.timerEndAt){
+      if(state.timerLeft<=0)state.timerLeft=state.timerMin*60;
+      state.timerEndAt=Date.now()+state.timerLeft*1000;
+      scheduleTimerWake();
+    }
+  }else if(state.timerEndAt){
+    updateTimerLeft();
+    state.timerEndAt=0;clearTimeout(timerWake);
+  }
 }
 
 /* mechanical button click, synthesised — down-click and softer release */
@@ -855,76 +946,102 @@ function chanTarget(key,layer){
   if(!c.on||!state.playing)return 0;
   return Math.pow(c.vol/10,1.6)*0.95;
 }
-function applyChannel(key,tc,layer){
-  var c=chanL(key,layer);
-  if(c.live&&actx)c.live.gain.gain.setTargetAtTime(chanTarget(key,layer),actx.currentTime,tc||0.22);
-}
-function masterTarget(){
-  var vol=Math.pow(state.master/10,1.5)*0.95;
+function effectiveVol(key,layer){
+  updateTimerLeft();
   var fade=1;
   if(state.timerMin>0&&state.timerLeft<30)fade=Math.max(0,state.timerLeft/30);
-  return (state.playing&&activeLayers().length)?vol*fade:0;
+  return Math.min(1,chanTarget(key,layer)*Math.pow(state.master/10,1.5)*fade);
 }
-function applyMaster(){
-  if(actx)master.gain.setTargetAtTime(masterTarget(),actx.currentTime,0.09);
+function applyChannel(key,tc,layer){
+  layer=layer||0;
+  var c=chanL(key,layer);
+  if(!c.live)return;
+  var e=c.live;
+  e.target=effectiveVol(key,layer);
+  e.rampK=(tc&&tc<=0.08)?0.45:(tc&&tc>=0.3)?0.10:0.18;
+  e.pauseWhenSilent=e.target<=0.001;
+  if(e.target>0.001&&state.playing&&c.on&&e.el.paused)playEntry(e);
+  startRamp();
 }
 function applyAll(tc){
   eachLayer(function(k,l){applyChannel(k,tc,l)});
-  applyMaster();
 }
+function applyMaster(){applyAll(0.09);}
 function chanPos(key,layer){
   var c=chanL(key,layer);
-  if(!actx||!c.live)return c.posBase%60;
-  return (c.posBase+(actx.currentTime-c.stamp))%60;
+  if(!c.live)return c.posBase%60;
+  return (c.live.el.currentTime||0)%60;
 }
 
-/* start (or crossfade to) the channel's selected variant */
+/* start (or crossfade to) the channel's selected variant.
+   play() is called synchronously inside the tap, so the media session is
+   established under the user gesture and survives backgrounding. */
 function ensureSource(key,layer){
   layer=layer||0;
   var c=chanL(key,layer),file=snd(key).variants[c.variant].file;
-  if(c.live&&c.live.file===file){applyChannel(key,null,layer);return;}
-  c.loading=!(buffers[file]&&buffers[file].buf);
-  refresh();
-  loadBuffer(file).then(function(rec){
-    if(chanL(key,layer).variant!==snd(key).variants.findIndex(function(v){return v.file===file}))return;
-    c.loading=false;
-    var old=c.live;
-    var src=actx.createBufferSource();src.buffer=rec.buf;
-    src.loop=state.loop;src.loopStart=rec.loopStart;src.loopEnd=rec.loopEnd;
-    var g=actx.createGain();g.gain.value=0;
-    src.connect(g);g.connect(master);
-    var span=rec.loopEnd-rec.loopStart;
-    var offset=old?chanPos(key,layer):c.posBase;
-    src.start(0,rec.loopStart+(offset%span));
-    c.posBase=offset%60;c.stamp=actx.currentTime;
-    var entry={src:src,gain:g,file:file};
-    c.live=entry;
-    src.onended=function(){
-      if(c.live===entry&&!state.loop&&c.on){
-        c.on=false;c.live=null;c.posBase=0;
-        if(!activeLayers().length)state.playing=false;
-        refresh();applyAll();
-      }
-    };
-    g.gain.setTargetAtTime(chanTarget(key,layer),actx.currentTime,0.35);
-    if(old){
-      old.gain.gain.setTargetAtTime(0,actx.currentTime,0.35);
-      setTimeout(function(){try{old.src.stop()}catch(e){}},1600);
-    }
-    refresh();
-  }).catch(function(){
-    c.loading=false;
-    if(c.on)showBig("TAP AGAIN","SOUND BLOCKED");
-    refresh();
+  if(c.live&&c.live.file===file){
+    c.live.el.loop=state.loop;
+    if(state.playing&&c.on)playEntry(c.live);
+    applyChannel(key,null,layer);
+    return;
+  }
+  var old=c.live;
+  var offset=old?chanPos(key,layer):c.posBase;
+  var el=new Audio();
+  el.preload="auto";el.loop=state.loop;el.volume=0;
+  el.setAttribute("playsinline","");
+  var entry={el:el,file:file,key:key,layer:layer,target:0,rampK:0.10,
+             pauseWhenSilent:false,retired:false,intentional:false,playPending:false};
+  c.live=entry;mediaEntries.push(entry);
+  c.loading=true;
+  el.addEventListener("playing",function(){
+    if(c.live===entry){c.loading=false;refreshScreen();}
   });
+  el.addEventListener("loadedmetadata",function(){
+    if(offset>0.05&&offset<59&&el.currentTime<offset-1){
+      try{el.currentTime=offset;}catch(e){}
+    }
+  });
+  el.addEventListener("ended",function(){
+    if(c.live===entry&&!state.loop&&c.on){
+      c.on=false;c.live=null;c.posBase=0;retireEntry(entry);
+      if(!activeLayers().length)state.playing=false;
+      refresh();applyAll();
+    }
+  });
+  el.addEventListener("error",function(){
+    if(c.live===entry){
+      c.loading=false;
+      if(c.on&&!document.hidden)showBig("TAP AGAIN","SOUND BLOCKED");
+      refreshScreen();
+    }
+  });
+  /* a pause we did not ask for while backgrounded (browser / OS) gets one
+     repair attempt; a lock-screen pause sets state.playing=false first via
+     the Media Session handler, so this never fights the user. */
+  el.addEventListener("pause",function(){
+    if(entry.intentional||entry.retired)return;
+    if(state.playing&&c.on&&c.live===entry)
+      setTimeout(assertPlaying,350);
+  });
+  try{el.src=embeddedBlobUrl(file);}catch(e){
+    c.loading=false;c.live=old||null;
+    var i=mediaEntries.indexOf(entry);if(i>=0)mediaEntries.splice(i,1);
+    if(c.on)showBig("TAP AGAIN","SOUND BLOCKED");
+    return;
+  }
+  if(offset>0.05&&offset<59){try{el.currentTime=offset;}catch(e){}}
+  c.posBase=offset%60;
+  if(state.playing&&c.on)playEntry(entry);
+  applyChannel(key,0.35,layer);
+  if(old)retireEntry(old);
 }
 function stopSource(key,layer){
   var c=chanL(key,layer);
   if(!c.live)return;
   var entry=c.live;c.live=null;
   c.posBase=chanPos(key,layer);
-  entry.gain.gain.setTargetAtTime(0,actx.currentTime,0.28);
-  setTimeout(function(){try{entry.src.stop()}catch(e){}},1400);
+  retireEntry(entry);
 }
 
 /* ================= transport / mixing ================= */
@@ -960,7 +1077,7 @@ function stopAll(goodNight){
     c.posBase=0;
   });
   state.playing=false;state.goodNight=!!goodNight;
-  state.timerMin=0;state.timerLeft=0;
+  state.timerMin=0;state.timerLeft=0;state.timerEndAt=0;clearTimeout(timerWake);
   refresh();applyAll();
 }
 playBtn.addEventListener("click",function(){
@@ -1268,7 +1385,7 @@ function timerLabel(m){return m===0?"TIMER OFF":m===60?"1 HOUR":m===120?"2 HOURS
 function timerShort(m){return m===0?"OFF":m===120?"2H":m+"M"}
 function setTimer(m){
   ensureCtx();
-  state.timerMin=m;state.timerLeft=m*60;
+  state.timerMin=m;state.timerLeft=m*60;state.timerEndAt=0;clearTimeout(timerWake);
   buzz(50);
   showBig("TIMER",timerLabel(m));
   refresh();applyMaster();
@@ -1281,7 +1398,7 @@ screenEl.addEventListener("click",cycleTimer);
 $("timer-btn").addEventListener("click",cycleTimer);
 $("loop-btn").addEventListener("click",function(){
   state.loop=!state.loop;
-  eachLayer(function(k,l,c){if(c.live)c.live.src.loop=state.loop;});
+  eachLayer(function(k,l,c){if(c.live)c.live.el.loop=state.loop;});
   this.classList.toggle("sel",state.loop);
   this.setAttribute("aria-pressed",String(state.loop));
   showBig("LOOP",state.loop?"ON":"OFF");
@@ -1503,54 +1620,70 @@ function refresh(){
   playBtn.setAttribute("aria-label",state.playing?"Pause":"Play");
   document.body.classList.toggle("playing",state.playing&&act.length>0);
   $("timer-btn").classList.toggle("sel",state.timerMin>0);
-  syncKeepAlive();
+  syncTimerClock();
+  syncMediaSession();
+  assertPlaying();
   $("timer-val").textContent=timerShort(state.timerMin);
   syncPresetUI();
   refreshScreen();
-  if("mediaSession" in navigator){
-    try{
-      var title=act.length===1
-        ?snd(act[0].key).variants[chanL(act[0].key,act[0].layer).variant].name.toLowerCase().replace(/\b\w/g,function(ch){return ch.toUpperCase()})+" — Sleep Player"
-        :act.length>1?"Mix of "+act.length+" — Sleep Player":"Sleep Sounds";
-      navigator.mediaSession.metadata=new MediaMetadata({title:title,artist:"Sleep Player"});
-      navigator.mediaSession.playbackState=state.playing?"playing":"paused";
-    }catch(e){}
-  }
 }
-if("mediaSession" in navigator){
+/* Lock-screen / notification controls. The playing media elements own the
+   OS media session, so the sound keeps playing when the app is left or the
+   screen goes off, and play/pause here drive the same transport. */
+function syncMediaSession(){
+  if(!("mediaSession" in navigator))return;
   try{
-    navigator.mediaSession.setActionHandler("play",function(){resumeAll()});
-    navigator.mediaSession.setActionHandler("pause",function(){if(state.playing)pauseAll()});
-    navigator.mediaSession.setActionHandler("stop",function(){stopAll(false)});
+    var act=activeLayers();
+    var title=act.length===1
+      ?snd(act[0].key).variants[chanL(act[0].key,act[0].layer).variant].name.toLowerCase().replace(/\b\w/g,function(ch){return ch.toUpperCase()})
+      :act.length>1?"Mix of "+act.length+" sounds":"Sleep Sounds";
+    navigator.mediaSession.metadata=new MediaMetadata({
+      title:title,artist:"Sleep Player",album:"Night Sounds"});
+    navigator.mediaSession.playbackState=
+      act.length?(state.playing?"playing":"paused"):"none";
+    if(act.length&&navigator.mediaSession.setPositionState){
+      var c=chanL(act[0].key,act[0].layer);
+      var dur=(c.live&&isFinite(c.live.el.duration)&&c.live.el.duration>0)
+        ?c.live.el.duration:60;
+      navigator.mediaSession.setPositionState({
+        duration:dur,playbackRate:1,
+        position:Math.min(chanPos(act[0].key,act[0].layer),Math.max(0,dur-0.05))});
+    }
   }catch(e){}
 }
-/* background play: a near-silent looping media element keeps the OS media
-   session (and this page's audio) alive when the app is backgrounded or the
-   screen is off; WebAudio itself is never suspended on hide. */
-var keepAlive=null;
-function syncKeepAlive(){
-  var should=state.playing&&activeLayers().length>0;
-  if(should&&!keepAlive){
-    try{
-      var sr=8000,n=sr,buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
-      var wstr=function(o,str){for(var i=0;i<str.length;i++)v.setUint8(o+i,str.charCodeAt(i));};
-      wstr(0,"RIFF");v.setUint32(4,36+n*2,true);wstr(8,"WAVEfmt ");
-      v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
-      v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);
-      v.setUint16(32,2,true);v.setUint16(34,16,true);
-      wstr(36,"data");v.setUint32(40,n*2,true);
-      keepAlive=new Audio(URL.createObjectURL(new Blob([buf],{type:"audio/wav"})));
-      keepAlive.loop=true;keepAlive.volume=0.01;
-    }catch(e){keepAlive=null;}
-  }
-  if(keepAlive){
-    if(should){var pr=keepAlive.play();if(pr&&pr.catch)pr.catch(function(){});}
-    else keepAlive.pause();
-  }
+if("mediaSession" in navigator){
+  var msHandler=function(action,fn){
+    try{navigator.mediaSession.setActionHandler(action,fn);}catch(e){}
+  };
+  msHandler("play",function(){resumeAll();});
+  msHandler("pause",function(){if(state.playing)pauseAll();});
+  msHandler("stop",function(){stopAll(false);});
+  msHandler("nexttrack",function(){
+    setVariant(state.focused,chan(state.focused).variant+1);});
+  msHandler("previoustrack",function(){
+    setVariant(state.focused,chan(state.focused).variant-1);});
 }
+/* Leaving the app must NOT stop the sound: nothing here pauses playback.
+   On hide we re-assert the media elements and the session (repairing any
+   browser pause); on return we catch up the sleep timer. */
 document.addEventListener("visibilitychange",function(){
-  if(!document.hidden&&state.playing&&actx&&actx.state==="suspended")actx.resume();
+  if(document.hidden){
+    if(state.playing){
+      syncMediaSession();assertPlaying();
+      setTimeout(assertPlaying,400);
+      setTimeout(assertPlaying,1500);
+    }
+  }else{
+    if(state.timerEndAt&&Date.now()>=state.timerEndAt){expireTimer();return;}
+    updateTimerLeft();
+    if(state.playing)assertPlaying();
+    if(actx&&actx.state==="suspended")actx.resume();
+    refreshScreen();
+  }
 });
+window.addEventListener("pagehide",function(){syncMediaSession();});
+window.addEventListener("pageshow",function(){if(state.playing)assertPlaying();});
+document.addEventListener("resume",function(){if(state.playing)assertPlaying();});
 
 /* ================= retro screen projection per sound (layered for mixes) ================= */
 var viz=$("scr-viz"),vctx=viz.getContext("2d"),vizT=0;
@@ -1681,11 +1814,10 @@ function drawViz(dt){
 var lastT=performance.now(),screenAcc=0;
 function tick(now){
   var dt=Math.min(0.1,(now-lastT)/1000);lastT=now;
+  updateTimerLeft();
   if(state.playing&&activeLayers().length&&state.timerMin>0){
-    state.timerLeft-=dt;
-    if(state.timerLeft<=0){
-      stopAll(true);showBig("SLEEP","GOOD NIGHT");buzz([70,80,70,80,120]);
-    }else if(state.timerLeft<31)applyMaster();
+    if(state.timerLeft<=0)expireTimer();
+    else if(state.timerLeft<31)applyAll();
   }
   screenAcc+=dt;
   if(screenAcc>0.25){screenAcc=0;refreshScreen()}
