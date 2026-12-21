@@ -1,3 +1,4 @@
+
 function embeddedBlobUrl(file){
   if(blobUrls[file])return blobUrls[file];
   var b64=EMBEDDED_AUDIO[file];
@@ -792,7 +793,8 @@ function setModel(m,announce){
   btn.setAttribute("aria-pressed",m!=="chrome"?"true":"false");
   $("model-val").textContent=cur.name.replace("WALNUT ","").replace("SEE-THROUGH","CLEAR");
   if(announce)showBig("MODEL",cur.name.replace("SEE-THROUGH","CLEAR")+" \u00b7 "+(modelIndex()+1)+" OF "+MODELS.length);
-  try{document.dispatchEvent(new CustomEvent("nostalgia-model",{detail:m}))}catch(e){}
+  /* sleep model only: the radio keeps its own theme (data-radio-model),
+     so putting the sleep player in wood never changes the radio */
 }
 window.__setModel=function(m){setModel(m,false)};
 var modelSliding=false;
@@ -1274,8 +1276,8 @@ document.addEventListener("keydown",function(e){
   else if(e.key==="d"||e.key==="D")$("dim-btn").click();
   else if(e.key==="l"||e.key==="L")$("loop-btn").click();
   else if(e.key==="p"||e.key==="P")applyPreset(presetIdx+1);
-  else if(e.key==="ArrowLeft")slideModel(-1);
-  else if(e.key==="ArrowRight")slideModel(1);
+  else if(e.key==="ArrowLeft"&&document.body.getAttribute("data-face")!=="radio")slideModel(-1);
+  else if(e.key==="ArrowRight"&&document.body.getAttribute("data-face")!=="radio")slideModel(1);
 });
 document.addEventListener("pointerdown",function(){ensureCtx()},{once:true});
 
