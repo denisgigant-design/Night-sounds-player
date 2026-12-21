@@ -926,6 +926,131 @@
       inset 1.7cqw 0 3cqw rgba(0,0,0,.5),inset -1.7cqw 0 3cqw rgba(0,0,0,.5)}
 
   #grille{background-size:4.6cqw 4.6cqw,100% 100%}
+  /* ================= marble / see-through / leather models =================
+     Face textures cropped from Dennis's mockups (mockups3 #4 marble,
+     #3 see-through, #2 leather); live controls sit over them. */
+  body[data-model="marble"]{
+    --m-hi:#ffe6d4; --m-light:#eeb894; --m-mid:#c47a4e; --m-dark:#7c3f22; --m-deep:#381b0d;
+    --f0:#f4f1ec; --f1:#e3ded6; --f2:#c9c2b8; --f3:#a39a8e; --f-line:#5a4636;
+    --etch:#453126; --etch-hi:rgba(255,255,255,.8); --etch-lo:rgba(60,35,20,.35);
+    --well-hi:#eeb894; --well-mid:#8a4b28; --well-lo:#2e1508; --track:#4a2a18;
+  }
+  body[data-model="clear"]{
+    --m-hi:#ffffff; --m-light:#d7e2ea; --m-mid:#93a7b5; --m-dark:#4c5e6b; --m-deep:#1c2831;
+    --f0:#eef4f8; --f1:#d5e0e8; --f2:#b3c3cf; --f3:#8aa0af; --f-line:#33434f;
+    --etch:#24333f; --etch-hi:rgba(255,255,255,.85); --etch-lo:rgba(20,35,50,.35);
+    --well-hi:#d7e2ea; --well-mid:#5c7080; --well-lo:#1a262f; --track:#2c3e4c;
+  }
+  body[data-model="leather"]{
+    --m-hi:#ffe9b8; --m-light:#eec97e; --m-mid:#c79a3e; --m-dark:#7d5510; --m-deep:#38260a;
+    --f0:#8a3a3a; --f1:#6e2626; --f2:#551a1a; --f3:#3d1010; --f-line:#200808;
+    --etch:#f3e2c8; --etch-hi:rgba(20,5,5,.7); --etch-lo:rgba(255,220,170,.3);
+    --well-hi:#eec97e; --well-mid:#8a6220; --well-lo:#2e1c05; --track:#2a0d0d;
+  }
+  body[data-model="marble"] #device,body[data-model="clear"] #device,body[data-model="leather"] #device{
+    border-radius:6.4cqw;
+    background:linear-gradient(90deg,rgba(255,255,255,.8),transparent 4%,transparent 95%,rgba(0,0,0,.65)),
+      linear-gradient(180deg,rgba(255,255,255,.75),transparent 6%,transparent 93%,rgba(0,0,0,.6)),
+      linear-gradient(100deg,var(--m-deep) 0 2%,var(--m-hi) 5%,var(--m-mid) 11%,var(--m-deep) 17%,
+        var(--m-hi) 21%,var(--m-light) 36%,var(--m-dark) 54%,var(--m-hi) 67%,var(--m-mid) 81%,
+        var(--m-deep) 93%,var(--m-hi) 97%,var(--m-dark) 100%)}
+  body[data-model="marble"] #device::before,body[data-model="clear"] #device::before,body[data-model="leather"] #device::before{
+    inset:2.4cqw;border-radius:5cqw;background-size:auto,auto,auto,cover;background-repeat:no-repeat;
+    box-shadow:inset 0 0 0 .45cqw var(--m-mid),inset 0 0 0 .85cqw color-mix(in srgb,var(--m-deep) 75%,transparent),
+      inset 0 1.2cqw 2cqw rgba(255,255,255,.35),inset 0 -2cqw 3cqw rgba(0,0,0,.45),
+      inset 1.2cqw 0 2.2cqw rgba(0,0,0,.25),inset -1.2cqw 0 2.2cqw rgba(0,0,0,.35)}
+  body[data-model="marble"] #device::before{background-image:
+      radial-gradient(ellipse 90% 60% at 50% 42%,transparent 60%,rgba(90,70,55,.28) 100%),
+      linear-gradient(90deg,rgba(70,50,35,.4),rgba(255,255,255,.5) 1.6%,transparent 4.5%,transparent 95.5%,rgba(255,255,255,.45) 98.4%,rgba(70,50,35,.45)),
+      linear-gradient(180deg,transparent 0 45.9cqw,rgba(122,63,34,.75) 46.35cqw 46.8cqw,rgba(255,230,212,.8) 47.1cqw 47.55cqw,transparent 48.05cqw),
+      url("assets/marble.jpg")}
+  body[data-model="clear"] #device::before{background-size:auto,auto,auto,72cqw auto;
+    background-repeat:no-repeat,no-repeat,no-repeat,repeat;background-image:
+      radial-gradient(ellipse 90% 60% at 50% 42%,transparent 55%,rgba(70,95,115,.35) 100%),
+      linear-gradient(90deg,rgba(40,60,80,.45),rgba(255,255,255,.65) 1.6%,transparent 4.5%,transparent 95.5%,rgba(255,255,255,.6) 98.4%,rgba(40,60,80,.5)),
+      linear-gradient(180deg,transparent 0 45.9cqw,rgba(60,85,105,.7) 46.35cqw 46.8cqw,rgba(255,255,255,.85) 47.1cqw 47.55cqw,transparent 48.05cqw),
+      url("assets/clear.jpg")}
+  body[data-model="leather"] #device::before{background-image:
+      radial-gradient(ellipse 90% 60% at 50% 42%,transparent 55%,rgba(25,5,5,.5) 100%),
+      linear-gradient(90deg,rgba(25,5,5,.55),rgba(255,220,170,.28) 1.6%,transparent 4.5%,transparent 95.5%,rgba(255,220,170,.24) 98.4%,rgba(25,5,5,.6)),
+      linear-gradient(180deg,transparent 0 45.9cqw,rgba(32,8,8,.9) 46.35cqw 46.8cqw,rgba(255,220,170,.45) 47.1cqw 47.55cqw,transparent 48.05cqw),
+      url("assets/leather.jpg")}
+  body[data-model="marble"] #screen,body[data-model="clear"] #screen,body[data-model="leather"] #screen{
+    box-shadow:inset 0 0 0 .7cqw var(--scr-bezel),inset 0 1.2cqw 2.6cqw rgba(0,0,0,.75),
+      inset 0 -1cqw 2.4cqw rgba(70,150,255,.35),
+      0 0 0 .6cqw var(--m-light),0 0 0 1.1cqw var(--m-mid),0 0 0 1.45cqw var(--m-deep),
+      0 .8cqw 1.6cqw rgba(255,255,255,.4),0 -.5cqw 1.2cqw rgba(0,0,0,.55)}
+  /* marble discs in copper rings */
+  body[data-model="marble"] .metal-btn{
+    background:radial-gradient(circle at 42% 34%,rgba(255,255,255,.55),transparent 62%),
+      radial-gradient(circle at 50% 124%,rgba(90,50,30,.5) 0 38%,transparent 66%),
+      url("assets/marble.jpg");background-size:auto,auto,cover;
+    box-shadow:inset 0 .8cqw 1.4cqw rgba(255,255,255,.65),inset 0 -1.8cqw 2.5cqw rgba(90,50,30,.5),
+      inset 0 0 0 .45cqw rgba(156,82,44,.75),0 .7cqw 1.4cqw rgba(60,30,15,.55)}
+  body[data-model="marble"] .pill,body[data-model="marble"] #variant,body[data-model="marble"] .layer-row{
+    background:linear-gradient(180deg,rgba(255,255,255,.5),transparent 45%,rgba(120,85,60,.28)),url("assets/marble.jpg");
+    background-size:auto,cover;
+    box-shadow:inset 0 0 0 .45cqw rgba(156,82,44,.8),inset 0 .7cqw 1.2cqw rgba(255,255,255,.7),
+      inset 0 -1.2cqw 1.9cqw rgba(90,50,30,.45),0 1cqw 1.8cqw rgba(60,30,15,.45)}
+  body[data-model="marble"] #grille{
+    background:radial-gradient(circle at 50% 42%,#050505 0 43%,#2a1a10 50%,rgba(255,230,212,.75) 57%,transparent 64%),
+      url("assets/marble.jpg");
+    background-size:4.6cqw 4.6cqw,cover;background-position:center;
+    box-shadow:inset 0 0 0 .5cqw rgba(156,82,44,.85),inset 0 2.4cqw 3.8cqw rgba(60,30,15,.55),
+      inset 0 -1.5cqw 2.4cqw rgba(255,255,255,.55),inset 1.7cqw 0 3cqw rgba(60,30,15,.35),inset -1.7cqw 0 3cqw rgba(60,30,15,.35)}
+  /* see-through: silver discs/pills over the circuit face */
+  body[data-model="clear"] .pill{
+    background:radial-gradient(ellipse 85% 120% at 50% -10%,rgba(255,255,255,.9),transparent 52%),
+      linear-gradient(180deg,#f2f7fa 0 10%,#c3d2dc 30%,#8fa5b4 54%,#d7e2ea 68%,#5c7080 82%,#dbe6ee 94%,#93a7b5 100%);
+    box-shadow:inset 0 .7cqw 1.2cqw rgba(255,255,255,.75),inset 0 -1.2cqw 1.9cqw rgba(30,45,60,.55),
+      inset 0 0 0 .45cqw rgba(60,85,105,.6),0 1cqw 1.8cqw rgba(30,45,60,.45)}
+  body[data-model="clear"] #variant,body[data-model="clear"] .layer-row{
+    background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.12) 50%,rgba(120,150,170,.3)),url("assets/clear.jpg");
+    background-size:auto,cover;
+    box-shadow:inset 0 0 0 .45cqw rgba(120,150,170,.8),inset 0 .8cqw 1.6cqw rgba(40,60,80,.4),
+      inset 0 -.7cqw 1.2cqw rgba(255,255,255,.7),0 .6cqw 1.4cqw rgba(30,45,60,.35)}
+  body[data-model="clear"] #grille{
+    background:radial-gradient(circle at 50% 42%,rgba(10,18,25,.92) 0 43%,rgba(60,85,105,.85) 50%,rgba(255,255,255,.85) 57%,transparent 64%),
+      url("assets/clear.jpg");
+    background-size:4.6cqw 4.6cqw,cover;background-position:center;
+    box-shadow:inset 0 0 0 .5cqw rgba(120,150,170,.85),inset 0 2.4cqw 3.8cqw rgba(40,60,80,.5),
+      inset 0 -1.5cqw 2.4cqw rgba(255,255,255,.6),inset 1.7cqw 0 3cqw rgba(40,60,80,.35),inset -1.7cqw 0 3cqw rgba(40,60,80,.35)}
+  /* leather: dark discs in gold rings, dark pills, gold-rim grille */
+  body[data-model="leather"] .metal-btn{
+    background:radial-gradient(circle at 50% 40%,rgba(255,220,170,.2),transparent 56%),
+      radial-gradient(circle at 50% 124%,rgba(0,0,0,.9) 0 38%,transparent 66%),
+      conic-gradient(from 215deg,#4a3436 0deg 34deg,#201416 52deg 96deg,#5c4446 112deg 138deg,
+        #140c0e 156deg 196deg,#463034 214deg 258deg,#1c1214 278deg 318deg,#544042 336deg 360deg);
+    box-shadow:inset 0 .8cqw 1.4cqw rgba(255,220,170,.3),inset 0 -1.8cqw 2.5cqw rgba(0,0,0,.8),
+      inset 0 0 0 .45cqw rgba(202,160,80,.65),0 .7cqw 1.4cqw rgba(0,0,0,.65)}
+  body[data-model="leather"] .snd-icon{color:var(--c);opacity:.8;
+    filter:drop-shadow(0 0 .9cqw color-mix(in srgb,var(--c) 65%,transparent))}
+  body[data-model="leather"] .sound.on .snd-icon,body[data-model="leather"] .layer-row.on .snd-icon{opacity:1}
+  body[data-model="leather"] #play-glyph{color:#f3e2c8;filter:drop-shadow(0 .35cqw .3cqw rgba(0,0,0,.7))}
+  body[data-model="leather"] #play-wrap.on #play-glyph{color:var(--accent,#ffb042);
+    filter:drop-shadow(0 0 2.2cqw var(--accent,#ffb042))}
+  body[data-model="leather"] .pill{
+    background:radial-gradient(ellipse 85% 120% at 50% -10%,rgba(255,220,190,.35),transparent 52%),
+      linear-gradient(180deg,#5c2424 0 12%,#421616 45%,#2c0e0e 78%,#4a1c1c 100%);
+    box-shadow:inset 0 0 0 .45cqw rgba(202,160,80,.85),inset 0 .7cqw 1.2cqw rgba(255,220,190,.3),
+      inset 0 -1.2cqw 1.9cqw rgba(0,0,0,.7),0 1cqw 1.8cqw rgba(0,0,0,.55)}
+  body[data-model="leather"] #variant,body[data-model="leather"] .layer-row{
+    background:linear-gradient(180deg,rgba(20,5,5,.45),transparent 25%,transparent 80%,rgba(255,220,170,.16)),url("assets/leather.jpg");
+    background-size:auto,cover;
+    box-shadow:inset 0 0 0 .45cqw rgba(202,160,80,.85),inset 0 .8cqw 1.6cqw rgba(0,0,0,.6),
+      inset 0 -.7cqw 1.2cqw rgba(255,220,170,.25),0 .6cqw 1.4cqw rgba(0,0,0,.5)}
+  body[data-model="leather"] .var-arrow,body[data-model="leather"] .layer-btn-sm{color:#45300d;
+    text-shadow:0 .3cqw .2cqw rgba(255,240,200,.75)}
+  body[data-model="leather"] #grille{
+    background:radial-gradient(circle at 50% 42%,#030202 0 43%,#241008 50%,rgba(238,201,126,.9) 57%,transparent 64%),
+      linear-gradient(180deg,rgba(20,8,4,.55),rgba(20,8,4,.3) 45%,rgba(20,8,4,.6)),url("assets/leather.jpg");
+    background-size:4.6cqw 4.6cqw,100% 100%,cover;background-position:center;
+    box-shadow:inset 0 0 0 .5cqw rgba(202,160,80,.9),inset 0 2.4cqw 3.8cqw rgba(0,0,0,.85),
+      inset 0 -1.5cqw 2.4cqw rgba(255,220,170,.3),inset 1.7cqw 0 3cqw rgba(0,0,0,.55),inset -1.7cqw 0 3cqw rgba(0,0,0,.55)}
+  /* swipe between models: device follows the finger, new model slides in */
+  #device{touch-action:pan-y}
+  #device.sliding{transition:transform .34s cubic-bezier(.22,.9,.28,1),opacity .34s}
+  @media (prefers-reduced-motion:reduce){#device.sliding{transition:none}}
 </style>
 </head>
 <body data-theme="silver" data-screen="dark" data-model="chrome">
@@ -1013,8 +1138,8 @@
       <button class="swatch sw-teal" data-theme="teal" aria-label="Teal chrome finish"></button>
       <button class="swatch sw-gold" data-theme="gold" aria-label="Gold chrome finish"></button>
       <button class="swatch sw-rose" data-theme="rose" aria-label="Rose chrome finish"></button>
-      <button class="pill etched" id="model-btn" aria-pressed="false" aria-label="Switch to the walnut wood model">
-        <span class="led"></span><span>WOOD</span>
+      <button class="pill etched" id="model-btn" aria-pressed="false" aria-label="Model. Tap for the next model, or swipe across the player">
+        <span class="led"></span><span id="model-val">CHROME</span>
       </button>
       <button class="pill etched" id="screen-btn" aria-label="Screen light or dark mode">
         <span class="led"></span><span id="screen-val">DARK</span>
@@ -1897,32 +2022,96 @@ function presetOff(){
 }
 $("preset-off-btn").addEventListener("click",presetOff);
 
-/* ================= model: mirror chrome <-> walnut wood =================
-   Same player either way; only the materials change. Picking a chrome
-   finish swatch while in wood switches back to that chrome finish. */
+/* ================= models: chrome, wood, marble, see-through, leather =================
+   Same player either way; only the materials change. Swipe across the
+   player (or tap the model button) to run through them: the old model
+   slides out and the new one slides in replacing it. Picking a chrome
+   finish swatch in another model switches back to that chrome finish. */
+var MODELS=[
+  {id:"chrome",name:"CHROME"},
+  {id:"wood",name:"WALNUT WOOD"},
+  {id:"marble",name:"MARBLE"},
+  {id:"clear",name:"SEE-THROUGH"},
+  {id:"leather",name:"LEATHER"}];
+function modelIndex(){for(var i=0;i<MODELS.length;i++)if(MODELS[i].id===state.model)return i;return 0;}
 function setModel(m,announce){
   state.model=m;
   document.body.setAttribute("data-model",m);
-  var btn=$("model-btn"),wood=(m==="wood");
-  btn.classList.toggle("sel",wood);
-  btn.setAttribute("aria-pressed",wood?"true":"false");
-  btn.setAttribute("aria-label",wood?"Switch back to the chrome model":"Switch to the walnut wood model");
-  document.body.classList.remove("model-switch");
-  void document.body.offsetWidth;
-  document.body.classList.add("model-switch");
-  setTimeout(function(){document.body.classList.remove("model-switch")},500);
-  if(announce)showBig("MODEL",wood?"WALNUT WOOD":"CHROME");
+  var btn=$("model-btn"),cur=MODELS[modelIndex()];
+  btn.classList.toggle("sel",m!=="chrome");
+  btn.setAttribute("aria-pressed",m!=="chrome"?"true":"false");
+  $("model-val").textContent=cur.name.replace("WALNUT ","").replace("SEE-THROUGH","CLEAR");
+  if(announce)showBig("MODEL",cur.name.replace("SEE-THROUGH","CLEAR")+" \u00b7 "+(modelIndex()+1)+" OF "+MODELS.length);
 }
-$("model-btn").addEventListener("click",function(){
+var modelSliding=false;
+function slideModel(dir){
+  if(modelSliding)return;
+  modelSliding=true;
+  var next=MODELS[(modelIndex()+dir+MODELS.length)%MODELS.length];
+  var w=device.offsetWidth;
+  device.classList.add("sliding");
+  device.style.transform="translateX("+(-dir*w*0.92)+"px)";
+  device.style.opacity="0.25";
   buzz(55);
-  setModel(state.model==="wood"?"chrome":"wood",true);
+  setTimeout(function(){
+    setModel(next.id,true);
+    device.classList.remove("sliding");
+    device.style.transform="translateX("+(dir*w*0.92)+"px)";
+    void device.offsetWidth;
+    device.classList.add("sliding");
+    device.style.transform="translateX(0)";
+    device.style.opacity="1";
+    setTimeout(function(){
+      device.classList.remove("sliding");
+      device.style.transform="";device.style.opacity="";
+      modelSliding=false;
+    },360);
+  },300);
+}
+$("model-btn").addEventListener("click",function(){slideModel(1);});
+/* swipe across the player to change model; controls keep their own gestures */
+var swipe=null,swipeSuppressClick=false;
+device.addEventListener("pointerdown",function(e){
+  if(modelSliding)return;
+  var ctl=e.target.closest("button,.fader,.hfader");
+  if(ctl&&ctl.id!=="screen")return;
+  swipe={x:e.clientX,y:e.clientY,id:e.pointerId,drag:false};
 });
+device.addEventListener("pointermove",function(e){
+  if(!swipe||e.pointerId!==swipe.id)return;
+  var dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;
+  if(!swipe.drag){
+    if(Math.abs(dx)<14||Math.abs(dx)<Math.abs(dy)*1.4)return;
+    swipe.drag=true;
+  }
+  device.classList.remove("sliding");
+  device.style.transform="translateX("+(dx*0.55)+"px)";
+});
+function endSwipe(e){
+  if(!swipe||e.pointerId!==swipe.id)return;
+  var dx=e.clientX-swipe.x,wasDrag=swipe.drag;
+  swipe=null;
+  if(!wasDrag)return;
+  swipeSuppressClick=true;
+  setTimeout(function(){swipeSuppressClick=false},350);
+  if(Math.abs(dx)>55){slideModel(dx<0?1:-1);}
+  else{
+    device.classList.add("sliding");
+    device.style.transform="translateX(0)";
+    setTimeout(function(){device.classList.remove("sliding");device.style.transform=""},360);
+  }
+}
+device.addEventListener("pointerup",endSwipe);
+device.addEventListener("pointercancel",endSwipe);
+device.addEventListener("click",function(e){
+  if(swipeSuppressClick){e.stopPropagation();e.preventDefault();}
+},true);
 
 /* ================= finish + screen mode ================= */
 var THEME_NAMES={silver:"SILVER CHROME",red:"RED CHROME",blue:"BLUE CHROME",black:"BLACK CHROME",violet:"VIOLET CHROME",teal:"TEAL CHROME",gold:"GOLD CHROME",rose:"ROSE CHROME"};
 document.querySelectorAll(".swatch").forEach(function(sw){
   sw.addEventListener("click",function(){
-    if(state.model==="wood")setModel("chrome",false);
+    if(state.model!=="chrome")setModel("chrome",false);
     state.theme=sw.getAttribute("data-theme");
     document.body.setAttribute("data-theme",state.theme);
     document.querySelectorAll(".swatch").forEach(function(x){
@@ -2305,6 +2494,8 @@ document.addEventListener("keydown",function(e){
   else if(e.key==="d"||e.key==="D")$("dim-btn").click();
   else if(e.key==="l"||e.key==="L")$("loop-btn").click();
   else if(e.key==="p"||e.key==="P")applyPreset(presetIdx+1);
+  else if(e.key==="ArrowLeft")slideModel(-1);
+  else if(e.key==="ArrowRight")slideModel(1);
 });
 document.addEventListener("pointerdown",function(){ensureCtx()},{once:true});
 
