@@ -569,6 +569,11 @@
 
   /* dim / night */
   #shade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:40;transition:opacity .8s}
+  /* real media elements live here, in the document: Android Chrome only
+     keeps background audio going for in-document, audible media elements
+     with a media session; detached/blob-only elements get paused a few
+     seconds after the app is left */
+  #audio-bin{position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden}
   body.dim1 #shade{opacity:.45}
   body.dim2 #shade{opacity:.82}
   body.dim1 #screen{filter:brightness(.6)}
@@ -582,6 +587,7 @@
 </style>
 </head>
 <body data-theme="silver" data-screen="dark">
+<div id="audio-bin" aria-hidden="true"></div>
 <main id="app">
   <div id="stage"><div id="device">
     <span class="screw tl"></span><span class="screw tr"></span>
@@ -767,7 +773,7 @@ var actx=null; /* WebAudio is ONLY for the mechanical button clicks now.
    which is why playback used to stop on leaving the app. A playing media
    element keeps going in the background and owns the lock-screen /
    notification media controls via the Media Session API. */
-var blobUrls={},mediaEntries=[],rampTimer=0;
+var blobUrls={},mediaEntries=[],rampTimer=0,lastHideAt=0;
 /* All 25 loops embedded (Ogg Opus, base64) so this single file is fully
    standalone / offline-capable when exported or hosted as a PWA.
    Note: older Safari cannot decode Ogg Opus; if iOS support is needed,
@@ -783,23 +789,71 @@ function embeddedBlobUrl(file){
   return blobUrls[file];
 }
 
+/* Playback sources, best first: the real audio file (a normal media URL
+   the OS media session can own in the background), then the other codec's
+   file, then the embedded copy as a last resort for a standalone file /
+   offline cache miss. Blob-only playback was a suspect in the
+   stops-after-leaving bug, so it is no longer the first choice. */
+var audioBin=document.getElementById("audio-bin");
+var canOgg=null,canM4a=null;
+function codecSupport(){
+  if(canOgg!==null)return;
+  var t=document.createElement("audio");
+  canOgg=!!t.canPlayType('audio/ogg; codecs="opus"');
+  canM4a=!!t.canPlayType('audio/mp4; codecs="mp4a.40.2"');
+}
+function sourceChain(file){
+  codecSupport();
+  var chain=[];
+  /* AAC first: Chrome reports duration=Infinity for these Ogg Opus loops
+     (treats them as a live stream, no proper background media session,
+     paused seconds after leaving the app); the .m4a reports a finite
+     60s, which is what Android's media notification wants. */
+  if(canM4a)chain.push("assets/audio/"+file+".m4a");
+  if(canOgg)chain.push("assets/audio/"+file+".ogg");
+  if(canOgg)chain.push("blob:"+file);
+  return chain;
+}
+function dropEntry(entry){
+  var i=mediaEntries.indexOf(entry);
+  if(i>=0)mediaEntries.splice(i,1);
+  if(entry.el&&entry.el.parentNode)entry.el.parentNode.removeChild(entry.el);
+}
+
+var ctxIdleTimer=0;
+function scheduleCtxSuspend(){
+  /* the click context must not sit running (silent) holding audio focus
+     while the media elements are trying to play in the background */
+  clearTimeout(ctxIdleTimer);
+  ctxIdleTimer=setTimeout(function(){
+    if(actx&&actx.state==="running")actx.suspend();
+  },2500);
+}
 function ensureCtx(){
+  clearTimeout(ctxIdleTimer);
+  try{if(navigator.audioSession)navigator.audioSession.type="playback";}catch(e){}
   if(!actx){
     var AC=window.AudioContext||window.webkitAudioContext;
     if(AC)actx=new AC();
   }
   if(actx&&actx.state==="suspended")actx.resume();
+  scheduleCtxSuspend();
 }
 
 /* ---- media-element playback (background-safe) ---- */
 function playEntry(entry){
   if(!entry||entry.playPending||!entry.el.paused)return;
   entry.intentional=false;entry.playPending=true;
+  entry.el.muted=false;
+  /* media-session metadata/artwork in place BEFORE play() so Android
+     creates the background media notification straight away */
+  syncMediaSession();
   var pr;
   try{pr=entry.el.play();}catch(e){entry.playPending=false;return;}
   if(pr&&pr.then)pr.then(function(){entry.playPending=false;},
     function(){
       entry.playPending=false;
+      if(entry.fallingBack)return; /* error handler is swapping source */
       var c=chanL(entry.key,entry.layer);
       c.loading=false;
       if(c.on&&state.playing&&!document.hidden)showBig("TAP AGAIN","SOUND BLOCKED");
@@ -815,8 +869,7 @@ function retireEntry(entry){
   setTimeout(function(){
     entry.intentional=true;
     try{entry.el.pause();}catch(e){}
-    var i=mediaEntries.indexOf(entry);
-    if(i>=0)mediaEntries.splice(i,1);
+    dropEntry(entry);
   },2600);
 }
 /* smooth volume ramps for fades / crossfades / timer fade-out.
@@ -839,7 +892,7 @@ function startRamp(){
           e.intentional=true;
           try{e.el.pause();}catch(err){}
         }
-        if(e.retired&&e.el.paused)mediaEntries.splice(i,1);
+        if(e.retired&&e.el.paused)dropEntry(e);
       }
     }
     if(!busy){clearInterval(rampTimer);rampTimer=0;}
@@ -919,6 +972,7 @@ function mechClick(down){
     og.gain.exponentialRampToValueAtTime(0.001,t+0.05);
     o.connect(og);og.connect(actx.destination);o.start(t);o.stop(t+0.06);
   }
+  scheduleCtxSuspend();
 }
 /* press dip + seam flash + click + haptic on every physical button */
 document.addEventListener("pointerdown",function(e){
@@ -987,11 +1041,19 @@ function ensureSource(key,layer){
   }
   var old=c.live;
   var offset=old?chanPos(key,layer):c.posBase;
-  var el=new Audio();
-  el.preload="auto";el.loop=state.loop;el.volume=0;
+  var el=document.createElement("audio");
+  el.preload="auto";el.loop=state.loop;el.muted=false;
+  /* start AUDIBLE, not at volume 0 ramping up on a timer: timers are
+     throttled once backgrounded, and Android pauses media it judges
+     inaudible a few seconds after you leave the app */
+  var startVol=effectiveVol(key,layer);
+  el.volume=old?Math.max(0.05,startVol*0.7):startVol;
   el.setAttribute("playsinline","");
+  el.setAttribute("aria-hidden","true");
+  audioBin.appendChild(el);
   var entry={el:el,file:file,key:key,layer:layer,target:0,rampK:0.10,
-             pauseWhenSilent:false,retired:false,intentional:false,playPending:false};
+             pauseWhenSilent:false,retired:false,intentional:false,playPending:false,
+             chain:sourceChain(file),chainIdx:0,fallingBack:false};
   c.live=entry;mediaEntries.push(entry);
   c.loading=true;
   el.addEventListener("playing",function(){
@@ -1010,23 +1072,43 @@ function ensureSource(key,layer){
     }
   });
   el.addEventListener("error",function(){
-    if(c.live===entry){
-      c.loading=false;
-      if(c.on&&!document.hidden)showBig("TAP AGAIN","SOUND BLOCKED");
-      refreshScreen();
+    if(c.live!==entry||entry.retired)return;
+    /* this source failed (missing file, offline cache miss, codec):
+       fall through to the next one instead of giving up */
+    if(entry.chainIdx<entry.chain.length-1){
+      entry.chainIdx++;entry.fallingBack=true;entry.playPending=false;
+      var next=entry.chain[entry.chainIdx];
+      try{
+        el.src=next.indexOf("blob:")===0?embeddedBlobUrl(file):next;
+      }catch(e){entry.fallingBack=false;return;}
+      if(offset>0.05&&offset<59){try{el.currentTime=offset;}catch(e){}}
+      setTimeout(function(){entry.fallingBack=false;},50);
+      if(state.playing&&c.on)playEntry(entry);
+      return;
     }
+    c.loading=false;
+    if(c.on&&!document.hidden)showBig("TAP AGAIN","SOUND BLOCKED");
+    refreshScreen();
   });
   /* a pause we did not ask for while backgrounded (browser / OS) gets one
      repair attempt; a lock-screen pause sets state.playing=false first via
      the Media Session handler, so this never fights the user. */
   el.addEventListener("pause",function(){
     if(entry.intentional||entry.retired)return;
-    if(state.playing&&c.on&&c.live===entry)
-      setTimeout(assertPlaying,350);
+    if(state.playing&&c.on&&c.live===entry){
+      /* a pause we did not ask for: keep repairing for a few seconds,
+         in case the OS paused us just after backgrounding */
+      [350,1200,3000,6000].forEach(function(ms){
+        setTimeout(assertPlaying,ms);
+      });
+    }
   });
-  try{el.src=embeddedBlobUrl(file);}catch(e){
+  try{
+    var first=entry.chain[0];
+    el.src=first.indexOf("blob:")===0?embeddedBlobUrl(file):first;
+  }catch(e){
     c.loading=false;c.live=old||null;
-    var i=mediaEntries.indexOf(entry);if(i>=0)mediaEntries.splice(i,1);
+    dropEntry(entry);
     if(c.on)showBig("TAP AGAIN","SOUND BLOCKED");
     return;
   }
@@ -1638,7 +1720,9 @@ function syncMediaSession(){
       ?snd(act[0].key).variants[chanL(act[0].key,act[0].layer).variant].name.toLowerCase().replace(/\b\w/g,function(ch){return ch.toUpperCase()})
       :act.length>1?"Mix of "+act.length+" sounds":"Sleep Sounds";
     navigator.mediaSession.metadata=new MediaMetadata({
-      title:title,artist:"Sleep Player",album:"Night Sounds"});
+      title:title,artist:"Sleep Player",album:"Night Sounds",
+      artwork:[{src:"data:image/png;base64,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",
+        sizes:"512x512",type:"image/png"}]});
     navigator.mediaSession.playbackState=
       act.length?(state.playing?"playing":"paused"):"none";
     if(act.length&&navigator.mediaSession.setPositionState){
@@ -1656,8 +1740,18 @@ if("mediaSession" in navigator){
     try{navigator.mediaSession.setActionHandler(action,fn);}catch(e){}
   };
   msHandler("play",function(){resumeAll();});
-  msHandler("pause",function(){if(state.playing)pauseAll();});
-  msHandler("stop",function(){stopAll(false);});
+  msHandler("pause",function(){
+    if(document.hidden&&Date.now()-lastHideAt<5000){
+      setTimeout(assertPlaying,300);return;
+    }
+    if(state.playing)pauseAll();
+  });
+  msHandler("stop",function(){
+    if(document.hidden&&Date.now()-lastHideAt<5000){
+      setTimeout(assertPlaying,300);return;
+    }
+    stopAll(false);
+  });
   msHandler("nexttrack",function(){
     setVariant(state.focused,chan(state.focused).variant+1);});
   msHandler("previoustrack",function(){
@@ -1668,10 +1762,15 @@ if("mediaSession" in navigator){
    browser pause); on return we catch up the sleep timer. */
 document.addEventListener("visibilitychange",function(){
   if(document.hidden){
+    lastHideAt=Date.now();
+    /* clicks only: get the WebAudio context out of the way so it cannot
+       hold / lose audio focus against the playing media elements */
+    if(actx&&actx.state==="running")actx.suspend();
     if(state.playing){
       syncMediaSession();assertPlaying();
-      setTimeout(assertPlaying,400);
-      setTimeout(assertPlaying,1500);
+      [400,1500,3500,7000].forEach(function(ms){
+        setTimeout(assertPlaying,ms);
+      });
     }
   }else{
     if(state.timerEndAt&&Date.now()>=state.timerEndAt){expireTimer();return;}
@@ -1681,7 +1780,7 @@ document.addEventListener("visibilitychange",function(){
     refreshScreen();
   }
 });
-window.addEventListener("pagehide",function(){syncMediaSession();});
+window.addEventListener("pagehide",function(){lastHideAt=Date.now();syncMediaSession();if(state.playing)assertPlaying();});
 window.addEventListener("pageshow",function(){if(state.playing)assertPlaying();});
 document.addEventListener("resume",function(){if(state.playing)assertPlaying();});
 
