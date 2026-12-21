@@ -500,12 +500,3 @@
      Dennis's word (2026-12-21). */
   body[data-radio-model="wood"] #r-grille,body[data-radio-model="wood"] #r-grille-glow{
     top:78.2%;aspect-ratio:1200/562}
-  /* marble speaker: Dennis's approved carved-lines full panel with
-     slim rose gold trim and rounded corners (2026-12-21), natural
-     aspect; brought up a bit higher at his word (2026-12-21) */
-  body[data-radio-model="marble"] #r-grille,body[data-radio-model="marble"] #r-grille-glow{
-    top:79.2%;aspect-ratio:1200/498}
-  /* see-through speaker panel brought up a bit higher too
-     (Dennis, 2026-12-21) */
-  body[data-radio-model="clear"] #r-grille,body[data-radio-model="clear"] #r-grille-glow{
-    top:76.2%;aspect-ratio:1200/535}
