@@ -276,64 +276,48 @@
      transparent pieces (assets/radio-*.webp) placed at their exact render
      coordinates; nothing on the device is code-drawn. */
   /* Radio sits bigger and up at the top; the theme toggle, cassette
-     position dots and count live in one big glass dock pinned to the
+     position dots and count live in one flat transparent dock at the
      bottom, dots and count grouped at the bottom right (Dennis,
      2026-12-21 — the old thin bar above the device was too small). */
   #face-radio{flex-direction:column}
   #radio-wrap{flex:none;display:flex;flex-direction:column;align-items:center;
+    container-type:inline-size;
     height:var(--avail-h);
     padding:10px 0 max(14px,env(safe-area-inset-bottom,0px));
     width:min(calc(100vw - 18px),
               calc((var(--avail-h) - 112px)*0.5625))}
-  #station-pill{position:relative;width:min(calc(100vw - 18px),520px);height:74px;flex:none;
+  /* flat transparent dock (Dennis, 2026-12-21): no black Vista gloss,
+     no sheen, no pill-in-pill. Sized in cqw off the device column so
+     it is always the full width of the device and properly tappable,
+     never the skinny fixed-px bar the installed app showed. */
+  #station-pill{position:relative;width:100%;height:20cqw;flex:none;
     margin-top:auto;
-    display:flex;align-items:center;gap:8px;padding:9px 12px 9px 8px;
-    border-radius:999px;color:#f2ede4;overflow:hidden;
-    background:
-      radial-gradient(ellipse 70% 130% at 18% -30%,rgba(255,255,255,.34),transparent 55%),
-      linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,.06) 42%,
-        rgba(255,255,255,.03) 58%,rgba(255,255,255,.12));
-    border:1px solid rgba(255,255,255,.34);
-    box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),
-      inset 0 -14px 24px rgba(255,255,255,.05),
-      inset 0 -1.5px 0 rgba(0,0,0,.55),
-      0 18px 38px rgba(0,0,0,.65),
-      0 6px 22px color-mix(in srgb,var(--r-glow,#0a7a4d) 26%,transparent);
-    backdrop-filter:blur(20px) saturate(170%);
-    -webkit-backdrop-filter:blur(20px) saturate(170%)}
-  /* specular sheen across the top of the glass */
-  #station-pill::before{content:"";position:absolute;left:4%;right:4%;top:3px;
-    height:44%;border-radius:999px;pointer-events:none;
-    background:linear-gradient(180deg,rgba(255,255,255,.30),rgba(255,255,255,0))}
-  #theme-toggle{position:relative;flex:none;display:flex;align-items:center;gap:3px;
-    height:56px;padding:0 5px;border-radius:999px;
-    border:1px solid rgba(255,255,255,.26);
-    background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.05) 55%,
-      rgba(0,0,0,.16));
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(0,0,0,.45),
-      0 4px 12px rgba(0,0,0,.4);
-    color:#f7f2e9;font-size:12.5px;font-weight:800;letter-spacing:.09em;
+    display:flex;align-items:center;gap:1.4cqw;padding:2.4cqw 3cqw;
+    border-radius:999px;color:#f2ede4;
+    background:rgba(255,255,255,.055);
+    border:1px solid rgba(255,255,255,.15);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px)}
+  #theme-toggle{position:relative;flex:none;display:flex;align-items:center;gap:1cqw;
+    height:15cqw;padding:0;
+    color:#f7f2e9;font-size:3.4cqw;font-weight:700;letter-spacing:.08em;
     white-space:nowrap}
-  #theme-btn{display:flex;align-items:center;gap:7px;height:56px;padding:0 3px;
+  #theme-btn{display:flex;align-items:center;gap:1.5cqw;height:15cqw;padding:0 .5cqw;
     border:0;background:transparent;color:inherit;font:inherit;letter-spacing:inherit;
-    cursor:pointer;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.55)}
+    cursor:pointer;white-space:nowrap}
   #theme-btn:active{transform:translateY(1px)}
   /* arrow toggles either side of the theme name, so the theme can be
      changed either way by button as well as by swipe (Dennis, 2026-12-21) */
-  .theme-arrow{flex:none;width:36px;height:36px;border-radius:50%;padding:0;
+  .theme-arrow{flex:none;width:10cqw;height:10cqw;border-radius:50%;padding:0;
     display:flex;align-items:center;justify-content:center;
-    border:1px solid rgba(255,255,255,.34);cursor:pointer;
-    background:radial-gradient(circle at 34% 26%,rgba(255,255,255,.55),
-      rgba(255,255,255,.14) 52%,rgba(0,0,0,.22));
-    box-shadow:inset 0 1.5px 0 rgba(255,255,255,.6),
-      inset 0 -3px 6px rgba(0,0,0,.35),0 4px 10px rgba(0,0,0,.45);
-    color:#fff;font:inherit;font-size:22px;font-weight:700;line-height:1;
-    letter-spacing:0;text-shadow:0 1px 3px rgba(0,0,0,.6);
-    transition:transform .1s}
-  .theme-arrow:active{transform:translateY(1px) scale(.93)}
-  #theme-dot{width:19px;height:19px;border-radius:50%;flex:none;
-    box-shadow:inset 0 2px 3px rgba(255,255,255,.7),inset 0 -3px 4px rgba(0,0,0,.55),
-      0 0 0 1.5px rgba(255,255,255,.45),0 3px 7px rgba(0,0,0,.45)}
+    border:1px solid rgba(255,255,255,.18);cursor:pointer;
+    background:rgba(255,255,255,.07);
+    color:#fff;font:inherit;font-size:6cqw;font-weight:600;line-height:1;
+    letter-spacing:0;
+    transition:background .12s,transform .1s}
+  .theme-arrow:active{background:rgba(255,255,255,.18);transform:scale(.94)}
+  #theme-dot{width:4.8cqw;height:4.8cqw;border-radius:50%;flex:none;
+    box-shadow:0 0 0 1px rgba(255,255,255,.35)}
   #theme-dot[data-theme="chrome"]{background:conic-gradient(from 215deg,#fff,#5e6a73 30%,#d7dee4 55%,#232b32 78%,#fff)}
   #theme-dot[data-theme="wood"]{background:repeating-linear-gradient(93deg,#5e3a1e 0 2px,#3c2210 2px 4px,#6e4525 4px 6px)}
   #theme-dot[data-theme="marble"]{background:linear-gradient(135deg,#f4f2ef 30%,#c9c4bd 48%,#f8f7f5 62%,#b8b2aa)}
@@ -341,24 +325,21 @@
   #theme-dot[data-theme="leather"]{background:radial-gradient(circle at 35% 30%,#c42b3a,#6d0d18 75%)}
   /* cassette position dots + count grouped at the bottom right */
   #station-pos{position:relative;flex:1;display:flex;align-items:center;
-    justify-content:flex-end;gap:10px;min-width:0}
+    justify-content:flex-end;gap:2cqw;min-width:0}
   #station-dots{flex:none;display:grid;
-    grid-template-columns:repeat(5,17px);grid-template-rows:repeat(2,26px)}
+    grid-template-columns:repeat(5,4.2cqw);grid-template-rows:repeat(2,7.5cqw)}
   #station-dots button{border:0;padding:0;
     background:transparent;cursor:pointer;
     display:flex;align-items:center;justify-content:center}
-  #station-dots i{display:block;width:8.5px;height:8.5px;border-radius:50%;
-    background:rgba(255,255,255,.34);
-    box-shadow:inset 0 1px 1.5px rgba(0,0,0,.65),0 1px 0 rgba(255,255,255,.25);
-    transition:all .35s}
-  #station-dots button.done i{background:rgba(255,255,255,.68)}
-  #station-dots button.sel i{width:13px;height:13px;
-    background:radial-gradient(circle at 38% 32%,#fff,var(--r-glow,#0a7a4d) 72%);
-    box-shadow:0 0 14px var(--r-glow,#0a7a4d),0 0 4px var(--r-glow,#0a7a4d)}
+  #station-dots i{display:block;width:2.3cqw;height:2.3cqw;border-radius:50%;
+    background:rgba(255,255,255,.30);
+    transition:all .3s}
+  #station-dots button.done i{background:rgba(255,255,255,.62)}
+  #station-dots button.sel i{width:3.5cqw;height:3.5cqw;
+    background:var(--r-glow,#0a7a4d)}
   #station-count{flex:none;font-family:ui-monospace,"SF Mono",Menlo,monospace;
-    font-size:15px;font-weight:800;letter-spacing:.03em;white-space:nowrap;
-    color:color-mix(in srgb,var(--r-glow,#0a7a4d) 55%,#ffffff);
-    text-shadow:0 0 12px var(--r-glow,#0a7a4d),0 1px 3px rgba(0,0,0,.6)}
+    font-size:3.5cqw;font-weight:700;letter-spacing:.03em;white-space:nowrap;
+    color:color-mix(in srgb,var(--r-glow,#0a7a4d) 45%,#ffffff)}
   #radio-stage{flex:none;container-type:inline-size;width:100%;
     aspect-ratio:1152/2048}
   #radio-device.r-sliding{transition:transform .32s ease,opacity .32s ease}
