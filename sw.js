@@ -1,4 +1,4 @@
-const CACHE = "night-sounds-player-v2";
+const CACHE = "night-sounds-player-v3";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-maskable.svg", "./audio-data-1.js", "./audio-data-2.js", "./audio-data-3.js", "./audio-data-4.js", "./audio-data-5.js", "./audio-data-6.js", "./audio-data-7.js", "./audio-data-8.js", "./audio-data-9.js"];
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));

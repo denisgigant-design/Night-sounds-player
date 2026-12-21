@@ -20,6 +20,7 @@
     font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",sans-serif;
     background:#000;
     padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    --avail-h:calc(100dvh - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
 
     /* ---- chrome finish palettes (silver default) ---- */
     --m-hi:#dde4e9; --m-light:#bfc9d1; --m-mid:#7c8892; --m-dark:#49545d; --m-deep:#21292f;
@@ -80,14 +81,20 @@
   }
 
   #app{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;
-    justify-content:center;padding:7px 0}
+    justify-content:center;padding:3px 0}
 
   /* ================= the player, straight-on, full height ================= */
+  /* Fill the phone edge to edge: full width, full height, no pixel cap
+     (the old 478px cap left the player half-size on wide-layout
+     viewports). Width is only held back when the viewport is too short
+     for the controls (~189cqw of content); the grille flexes taller
+     on tall screens instead of leaving black bars. */
   #stage{flex:none;container-type:inline-size;
-    width:min(97.5vw,478px,calc((100dvh - 14px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))*0.4673))}
-  #device{position:relative;width:100%;
-    aspect-ratio:100/214;border-radius:10cqw;
-    padding:6.2cqw 6cqw 4.6cqw;
+    width:min(99vw,calc((var(--avail-h) - 6px)*0.529));
+    height:min(calc(var(--avail-h) - 6px),calc(99vw*2.28))}
+  #device{position:relative;width:100%;height:100%;
+    border-radius:8cqw;
+    padding:4.8cqw 5.2cqw 3.4cqw;
     display:flex;flex-direction:column;
     background:
       linear-gradient(90deg,rgba(255,255,255,.52),transparent 5%,transparent 94%,rgba(0,0,0,.65)),
@@ -108,8 +115,7 @@
       radial-gradient(ellipse 55% 22% at 98% 44%,rgba(6,10,14,.18),transparent 70%),
       linear-gradient(90deg,rgba(6,10,14,.55) 0%,rgba(255,255,255,.5) 2.2%,transparent 6.5%,
         transparent 93.5%,rgba(255,255,255,.46) 97.8%,rgba(6,10,14,.6) 100%),
-      linear-gradient(180deg,transparent 0 22.4%,var(--f-line) 22.9% 23.6%,rgba(255,255,255,.52) 24% 24.7%,
-        transparent 25.2% 82.6%,var(--f-line) 83.1% 83.9%,rgba(255,255,255,.5) 84.3% 85%,transparent 85.5%),
+      linear-gradient(180deg,transparent 0 45.9cqw,var(--f-line) 46.4cqw 47cqw,rgba(255,255,255,.52) 47.4cqw 48cqw,transparent 48.5cqw),
       linear-gradient(180deg,var(--f0) 0%,var(--f1) 8%,var(--f2) 16%,var(--f3) 27%,var(--f2) 36%,
         var(--f1) 45%,var(--f3) 55%,var(--f2) 64%,var(--f3) 73%,var(--f2) 82%,var(--f3) 91%,
         var(--f1) 97%,var(--f0) 100%);
@@ -125,14 +131,14 @@
     box-shadow:inset 0 -.4cqw .7cqw rgba(0,0,0,.6),0 .3cqw .6cqw rgba(255,255,255,.4)}
   .screw::after{content:"";position:absolute;left:14%;right:14%;top:46%;height:9%;border-radius:2px;
     background:color-mix(in srgb,var(--m-deep) 80%,black);transform:rotate(var(--r,38deg))}
-  .screw.tl{left:3.4cqw;top:3.4cqw;--r:24deg}.screw.tr{right:3.4cqw;top:3.4cqw;--r:71deg}
-  .screw.bl{left:3.4cqw;bottom:3.4cqw;--r:112deg}.screw.br{right:3.4cqw;bottom:3.4cqw;--r:53deg}
+  .screw.tl{left:2.1cqw;top:2.1cqw;--r:24deg}.screw.tr{right:2.1cqw;top:2.1cqw;--r:71deg}
+  .screw.bl{left:2.1cqw;bottom:2.1cqw;--r:112deg}.screw.br{right:2.1cqw;bottom:2.1cqw;--r:53deg}
 
   .etched{color:var(--etch);font-weight:650;letter-spacing:.14em;
     text-shadow:0 .38cqw .18cqw var(--etch-hi),0 -.26cqw .34cqw var(--etch-lo)}
 
   /* ---------- screen (dark / light) — brightest element on the player, no glass reflection ---------- */
-  #screen{position:relative;z-index:2;width:100%;aspect-ratio:88/47;border:0;cursor:pointer;
+  #screen{position:relative;z-index:2;width:100%;aspect-ratio:52/25;border:0;cursor:pointer;
     border-radius:4.6cqw;padding:0;text-align:left;overflow:hidden;flex:none;
     --scr-ink:#f4f9ff; --scr-dim:#c2dcff; --scr-track:#23406e; --scr-bezel:#0c1118;
     --scr-chip:rgba(120,180,255,.10); --scr-chip-line:rgba(150,200,255,.28);
@@ -298,8 +304,8 @@
 
   /* ---------- sound columns: button + label + own volume fader ---------- */
   #sounds{position:relative;z-index:2;display:grid;grid-template-columns:repeat(5,1fr);
-    column-gap:.7cqw;row-gap:1.9cqw;margin-top:6.4cqw}
-  .sound{display:flex;flex-direction:column;align-items:center;gap:1.3cqw;min-width:0}
+    column-gap:.7cqw;row-gap:1.9cqw;margin-top:3.6cqw}
+  .sound{display:flex;flex-direction:column;align-items:center;gap:1cqw;min-width:0}
   .sound .well{width:16.4cqw;aspect-ratio:1}
   .sound .label{font-size:3.35cqw;letter-spacing:.03em;line-height:1.05;text-align:center;
     white-space:nowrap;transition:color .4s,text-shadow .4s}
@@ -320,7 +326,7 @@
   .well.pressing .snd-icon{color:var(--c);opacity:1;
     filter:drop-shadow(0 0 1.7cqw var(--c))}
 
-  .fader{position:relative;width:8.6cqw;height:8.8cqw;cursor:pointer;touch-action:none;flex:none}
+  .fader{position:relative;width:8.6cqw;height:7.6cqw;cursor:pointer;touch-action:none;flex:none}
   .fader .rail{position:absolute;left:50%;top:0;bottom:0;width:2.1cqw;transform:translateX(-50%);
     border-radius:1.05cqw;
     background:linear-gradient(90deg,rgba(255,255,255,.48),var(--m-deep) 26%,#000000 50%,var(--m-dark) 76%,rgba(255,255,255,.45));
@@ -343,14 +349,14 @@
   .sound .volnum{font-size:2.9cqw;line-height:1;font-variant-numeric:tabular-nums}
 
   /* ---------- variant selector ---------- */
-  #variant{position:relative;z-index:2;display:flex;align-items:center;gap:2cqw;margin-top:2.9cqw;
-    padding:1.4cqw 2.2cqw;border-radius:5cqw;
+  #variant{position:relative;z-index:2;display:flex;align-items:center;gap:2cqw;margin-top:2cqw;
+    padding:1.1cqw 2.2cqw;border-radius:5cqw;
     background:
       linear-gradient(180deg,rgba(0,0,0,.34),transparent 18%,transparent 82%,rgba(255,255,255,.42)),
       linear-gradient(100deg,var(--f3),var(--f2) 34%,var(--f1) 50%,var(--f2) 68%,var(--f3));
     box-shadow:inset 0 .8cqw 1.6cqw rgba(0,0,0,.5),inset 0 -.7cqw 1.2cqw rgba(255,255,255,.48),
       0 .5cqw 1cqw rgba(255,255,255,.45)}
-  .var-arrow{flex:none;width:9.2cqw;height:9.2cqw;border-radius:50%;border:0;cursor:pointer;position:relative;
+  .var-arrow{flex:none;width:8.6cqw;height:8.6cqw;border-radius:50%;border:0;cursor:pointer;position:relative;
     font-size:4.6cqw;line-height:1;color:var(--etch);
     background:
       radial-gradient(circle at 30% 18%,#dde4e9 0 9%,rgba(255,255,255,0) 36%),
@@ -370,11 +376,11 @@
     box-shadow:inset 0 .3cqw .6cqw rgba(0,0,0,.5),0 .3cqw .5cqw rgba(255,255,255,.55)}
   #var-dots button.sel{background:radial-gradient(circle at 38% 32%,#fff,var(--fc,#ffb042) 72%);
     box-shadow:0 0 2.2cqw var(--fc,#ffb042)}
-  #layer-btn{flex:none;width:13.2cqw;height:9.2cqw;border-radius:4.6cqw;font-size:3.15cqw;gap:1.2cqw}
+  #layer-btn{flex:none;width:13.2cqw;height:8.6cqw;border-radius:4.6cqw;font-size:3.15cqw;gap:1.2cqw}
   #layer-btn.sel{color:var(--fc,#ffb042);
     text-shadow:0 0 1.8cqw var(--fc,#ffb042),0 .3cqw .2cqw var(--etch-hi)}
   /* second layers (e.g. a second vacuum): one row each, own variant + volume */
-  #layers{position:absolute;left:6cqw;right:6cqw;bottom:5.2cqw;z-index:6;
+  #layers{position:absolute;left:5.2cqw;right:5.2cqw;bottom:4.4cqw;z-index:6;
     display:none;flex-direction:column;gap:1.7cqw;
     max-height:38cqw;overflow-y:auto;scrollbar-width:none;
     filter:drop-shadow(0 2.2cqw 3cqw rgba(0,0,0,.55))}
@@ -424,7 +430,7 @@
 
   /* ---------- play + master dial ---------- */
   #lower{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;
-    margin-top:1.9cqw;padding:0 1cqw}
+    margin-top:1.2cqw;padding:0 1cqw}
   #play-wrap{display:flex;flex-direction:column;align-items:center;gap:1.6cqw;width:27cqw}
   #play-well{width:19cqw;aspect-ratio:1;--c:var(--accent,#ffb042)}
   #play-btn::after{display:none}
@@ -436,8 +442,8 @@
     filter:drop-shadow(0 0 2.2cqw var(--accent,#ffb042))}
   #play-wrap .label{font-size:3.1cqw}
 
-  #dial-wrap{display:flex;flex-direction:column;align-items:center;gap:.8cqw;width:40cqw}
-  #dial-box{position:relative;width:29.5cqw;aspect-ratio:1}
+  #dial-wrap{display:flex;flex-direction:column;align-items:center;gap:.4cqw;width:40cqw}
+  #dial-box{position:relative;width:25.5cqw;aspect-ratio:1}
   #ticks{position:absolute;inset:0;width:100%;height:100%}
   #ticks line{stroke:var(--etch);stroke-width:1.6;stroke-linecap:round;opacity:.8}
   #ticks line.lit{stroke:var(--accent,#ffb042);opacity:1;
@@ -486,25 +492,25 @@
       linear-gradient(112deg,transparent 34%,rgba(255,255,255,.5) 45%,rgba(255,255,255,.05) 52%,transparent 62%),
       radial-gradient(circle at 78% 84%,rgba(255,255,255,.55),transparent 38%);
     box-shadow:inset 0 0 0 .5cqw rgba(255,255,255,.35),inset 0 -1.6cqw 2.4cqw rgba(0,0,0,.45)}
-  #dial-scale{display:flex;justify-content:space-between;width:29.5cqw;padding:0 1cqw}
-  #dial-scale .etched{font-size:3.9cqw;line-height:1}
+  #dial-scale{display:flex;justify-content:space-between;width:25.5cqw;padding:0 1cqw}
+  #dial-scale .etched{font-size:3.4cqw;line-height:1}
   #dial-wrap .label{font-size:3.1cqw;margin-top:-.8cqw}
 
   /* ---------- pills ---------- */
-  #pills,#pills2{position:relative;z-index:2;display:flex;gap:3cqw;margin-top:2.1cqw}
-  #pills2{margin-top:1.9cqw}
-  #preset-btn{flex:1;flex-direction:column;gap:.5cqw;height:11.6cqw;padding:.8cqw 2cqw;line-height:1.15}
+  #pills,#pills2{position:relative;z-index:2;display:flex;gap:3cqw;margin-top:1.6cqw}
+  #pills2{margin-top:1.4cqw}
+  #preset-btn{flex:1;flex-direction:column;gap:.5cqw;height:10.4cqw;padding:.8cqw 2cqw;line-height:1.15}
   .preset-top{display:flex;align-items:center;gap:1.9cqw;font-size:2.95cqw;white-space:nowrap}
   #preset-count{font-variant-numeric:tabular-nums;letter-spacing:.08em}
   #preset-btn.sel #preset-count{color:var(--accent,#ffb042);
     text-shadow:0 0 1.8cqw var(--accent,#ffb042),0 .3cqw .2cqw var(--etch-hi)}
   .preset-name{font-size:3.7cqw;font-weight:700;letter-spacing:.14em;white-space:nowrap}
-  #preset-off-btn{flex:0 0 23cqw;height:11.6cqw;font-size:3.5cqw}
+  #preset-off-btn{flex:0 0 23cqw;height:10.4cqw;font-size:3.5cqw}
   #preset-off-btn:disabled{opacity:.45;cursor:default}
   #preset-off-btn:not(:disabled) .led{
     background:radial-gradient(circle at 38% 32%,#ffd9d9,#ff4d4d 70%);
     box-shadow:0 0 2.4cqw #ff4d4d,inset 0 0 .6cqw rgba(0,0,0,.25)}
-  .pill{flex:1;height:8.3cqw;border-radius:5cqw;border:0;cursor:pointer;position:relative;
+  .pill{flex:1;height:7.8cqw;border-radius:5cqw;border:0;cursor:pointer;position:relative;
     display:flex;align-items:center;justify-content:center;gap:1.9cqw;
     font:inherit;font-size:3.25cqw;
     background:radial-gradient(ellipse 85% 120% at 50% -10%,#dde4e9,rgba(255,255,255,0) 52%),
@@ -522,7 +528,7 @@
   .pill .val{font-variant-numeric:tabular-nums}
 
   /* ---------- finish + screen mode ---------- */
-  #finish{position:relative;z-index:2;display:flex;align-items:center;gap:1.9cqw;margin-top:2cqw}
+  #finish{position:relative;z-index:2;display:flex;align-items:center;gap:1.9cqw;margin-top:1.5cqw}
   #finish .flabel{font-size:3cqw}
   .swatch{width:6.2cqw;height:6.2cqw;border-radius:50%;border:0;padding:0;cursor:pointer;position:relative;flex:none;
     box-shadow:inset 0 .7cqw 1.2cqw rgba(255,255,255,.45),inset 0 -1.1cqw 1.7cqw rgba(10,14,18,.55),
@@ -539,10 +545,10 @@
   .sw-teal{background:radial-gradient(circle at 30% 18%,#dde4e9 0 9%,rgba(255,255,255,0) 36%),conic-gradient(from 212deg,#e2f8f3 0deg 20deg,#032e2a 34deg 48deg,#a7e8da 62deg 104deg,#065f56 116deg 136deg,#dde4e9 144deg 156deg,#0d9488 168deg 210deg,#032e2a 222deg 236deg,#a7e8da 250deg 304deg,#065f56 316deg 336deg,#e2f8f3 348deg 360deg)}
   .sw-gold{background:radial-gradient(circle at 30% 18%,#dde4e9 0 9%,rgba(255,255,255,0) 36%),conic-gradient(from 212deg,#fff3d6 0deg 20deg,#3a2500 34deg 48deg,#f5d98b 62deg 104deg,#8a5a00 116deg 136deg,#dde4e9 144deg 156deg,#d99a16 168deg 210deg,#3a2500 222deg 236deg,#f5d98b 250deg 304deg,#8a5a00 316deg 336deg,#fff3d6 348deg 360deg)}
   .sw-rose{background:radial-gradient(circle at 30% 18%,#dde4e9 0 9%,rgba(255,255,255,0) 36%),conic-gradient(from 212deg,#ffe6f0 0deg 20deg,#3d0a20 34deg 48deg,#f9b8d0 62deg 104deg,#9d174d 116deg 136deg,#dde4e9 144deg 156deg,#ec4899 168deg 210deg,#3d0a20 222deg 236deg,#f9b8d0 250deg 304deg,#9d174d 316deg 336deg,#ffe6f0 348deg 360deg)}
-  #screen-btn{flex:1;height:7.7cqw;white-space:nowrap;font-size:2.7cqw}
+  #screen-btn{flex:1;height:7cqw;white-space:nowrap;font-size:2.7cqw}
 
   /* ---------- speaker grille: long, many rows ---------- */
-  #grille{position:relative;z-index:2;margin-top:2cqw;flex:1;min-height:16cqw;border-radius:4cqw;overflow:hidden;
+  #grille{position:relative;z-index:2;margin-top:1.5cqw;flex:1;min-height:12cqw;border-radius:4cqw;overflow:hidden;
     background:
       radial-gradient(circle at 50% 40%,#000000 0 33%,var(--m-deep) 43%,rgba(255,255,255,.68) 51%,transparent 59%),
       linear-gradient(180deg,var(--f3),var(--f2) 34%,var(--f1) 52%,var(--f3) 78%,var(--f2));
