@@ -35,14 +35,14 @@
   }
   body[data-theme="red"]{
     --m-hi:#f6e3e4; --m-light:#f0a8ae; --m-mid:#d61f30; --m-dark:#8f0f1e; --m-deep:#2b0a0e;
-    --f0:#f3d9db; --f1:#e59aa1; --f2:#cf6b72; --f3:#b91c2c; --f-line:#381016;
+    --f0:#e6b2b8; --f1:#d68790; --f2:#bd555f; --f3:#99202e; --f-line:#381016;
     --etch:#42060f; --etch-hi:rgba(255,240,240,.68); --etch-lo:rgba(46,3,9,.45);
     --well-hi:#c07a81; --well-mid:#57161d; --well-lo:#1c0a0d;
     --track:#4d0a12;
   }
   body[data-theme="blue"]{
     --m-hi:#e6eef8; --m-light:#a9c8f2; --m-mid:#2f6fd0; --m-dark:#173f7a; --m-deep:#0d1c2e;
-    --f0:#dfeaf8; --f1:#a9c8f2; --f2:#7aa7dd; --f3:#2b5ea8; --f-line:#16283c;
+    --f0:#b9d1f0; --f1:#8cb3e6; --f2:#6190d1; --f3:#386aae; --f-line:#16283c;
     --etch:#122f52; --etch-hi:rgba(235,246,255,.7); --etch-lo:rgba(4,20,44,.45);
     --well-hi:#7d9fbe; --well-mid:#223d5c; --well-lo:#0c1826;
     --track:#122f57;
@@ -57,28 +57,28 @@
 
   body[data-theme="violet"]{
     --m-hi:#f1e8ff; --m-light:#cdb2f5; --m-mid:#7c3aed; --m-dark:#3b1470; --m-deep:#170833;
-    --f0:#eadffc; --f1:#c9aef2; --f2:#9a6fe0; --f3:#6d28c9; --f-line:#2a0a52;
+    --f0:#d7bff6; --f1:#b68ce6; --f2:#9263d6; --f3:#7034ba; --f-line:#2a0a52;
     --etch:#2a0a52; --etch-hi:rgba(246,238,255,.7); --etch-lo:rgba(30,5,70,.45);
     --well-hi:#a87fe0; --well-mid:#3d1778; --well-lo:#15062e;
     --track:#34106e;
   }
   body[data-theme="teal"]{
     --m-hi:#e2f8f3; --m-light:#a7e8da; --m-mid:#0d9488; --m-dark:#065f56; --m-deep:#032e2a;
-    --f0:#dcf3ee; --f1:#a9ded2; --f2:#5fb8a8; --f3:#0f766e; --f-line:#043f39;
+    --f0:#b2e4d7; --f1:#7ccdbc; --f2:#49b09c; --f3:#1d8773; --f-line:#043f39;
     --etch:#043f39; --etch-hi:rgba(235,255,250,.7); --etch-lo:rgba(2,50,45,.45);
     --well-hi:#6fc4b4; --well-mid:#0a5a50; --well-lo:#032723;
     --track:#064e46;
   }
   body[data-theme="gold"]{
     --m-hi:#fff3d6; --m-light:#f5d98b; --m-mid:#d99a16; --m-dark:#8a5a00; --m-deep:#3a2500;
-    --f0:#fbeecb; --f1:#f0d48a; --f2:#dfae3e; --f3:#b97e0a; --f-line:#5c3d00;
+    --f0:#f6e0a6; --f1:#eac976; --f2:#dcae47; --f3:#b9891f; --f-line:#5c3d00;
     --etch:#4a3000; --etch-hi:rgba(255,248,225,.72); --etch-lo:rgba(74,48,0,.45);
     --well-hi:#e3bc5e; --well-mid:#7d5200; --well-lo:#2c1c00;
     --track:#6b4700;
   }
   body[data-theme="rose"]{
     --m-hi:#ffe6f0; --m-light:#f9b8d0; --m-mid:#ec4899; --m-dark:#9d174d; --m-deep:#3d0a20;
-    --f0:#fde2ee; --f1:#f7bcd4; --f2:#f07fb0; --f3:#db2777; --f-line:#5e1030;
+    --f0:#fac6da; --f1:#f59cbf; --f2:#ec6fa1; --f3:#d33c7c; --f-line:#5e1030;
     --etch:#5e1030; --etch-hi:rgba(255,240,247,.7); --etch-lo:rgba(80,8,40,.45);
     --well-hi:#ef93ba; --well-mid:#8c1547; --well-lo:#2c0716;
     --track:#7c123f;
@@ -590,9 +590,9 @@
      disc, thin crack between them. No black ring on any button; when a
      sound is on, its colour lights the crack and halos the ring. */
   body[data-theme="silver"]{
-    --m-hi:#f6f9fb; --m-light:#d3dce2; --m-mid:#93a1ab; --m-dark:#525d66; --m-deep:#252e35;
-    --f0:#eef2f5; --f1:#d7dee4; --f2:#b4bfc7; --f3:#8f9ca5; --f-line:#39434b;
-    --etch:#2e3942; --well-hi:#c3ced6; --well-mid:#6d7a84; --well-lo:#333d45;
+    --m-hi:#ffffff; --m-light:#c7d1d9; --m-mid:#76838e; --m-dark:#38424b; --m-deep:#0e141a;
+    --f0:#b9c3cb; --f1:#9aa6af; --f2:#7d8993; --f3:#5e6a73; --f-line:#1a222a;
+    --etch:#212a31; --well-hi:#9fb0ba; --well-mid:#454f57; --well-lo:#141b21;
   }
   #device{border-radius:7.2cqw;
     background:
@@ -659,6 +659,171 @@
   body.model-switch #device{animation:model-in .45s ease}
   @keyframes model-in{0%{filter:brightness(1.35);transform:scale(.994)}100%{filter:none;transform:none}}
   @media (prefers-reduced-motion:reduce){body.model-switch #device{animation:none}}
+
+  /* ================= shiny mirror chrome (Dennis's reference) =================
+     Dark reflective frame with bright edge lines, mid-grey brushed face
+     (not pale), black-and-white chrome rings, radial-brushed discs,
+     cylindrical pills with a dark band, deep black grille holes.
+     Scoped to the chrome model so the wood model is untouched. */
+  body[data-model="chrome"] .etched{
+    text-shadow:0 .35cqw .15cqw rgba(255,255,255,.62),0 -.22cqw .3cqw rgba(0,0,0,.38)}
+  body[data-model="chrome"] #device{
+    background:
+      linear-gradient(90deg,var(--m-deep) 0 1.1%,var(--m-hi) 2%,var(--m-mid) 3.2%,
+        var(--m-deep) 5%,var(--f3) 7.5%,transparent 11%,transparent 89%,var(--f3) 92.5%,
+        var(--m-deep) 95%,var(--m-mid) 96.8%,var(--m-hi) 98%,var(--m-deep) 98.9% 100%),
+      linear-gradient(180deg,var(--m-deep) 0 .7%,var(--m-hi) 1.2%,var(--m-mid) 1.9%,
+        var(--m-deep) 2.7%,var(--f3) 4.2%,transparent 7%,transparent 93%,var(--f3) 95.8%,
+        var(--m-deep) 97.3%,var(--m-mid) 98.1%,var(--m-hi) 98.8%,var(--m-deep) 99.3% 100%),
+      linear-gradient(102deg,var(--f2),var(--f3) 45%,var(--f2) 100%);
+    box-shadow:
+      0 42px 80px rgba(0,0,0,.85),0 10px 26px rgba(0,0,0,.7),
+      0 0 0 .45cqw rgba(0,0,0,.9),
+      inset 0 1.2cqw 1.6cqw rgba(255,255,255,.65),
+      inset 0 -2.4cqw 3.4cqw rgba(0,0,0,.7),
+      inset 1.4cqw 0 2.2cqw rgba(255,255,255,.4),
+      inset -1.6cqw 0 2.6cqw rgba(0,0,0,.65)}
+  body[data-model="chrome"] #device::before{
+    background:
+      repeating-linear-gradient(90deg,rgba(255,255,255,.028) 0 1px,transparent 1px 3px,
+        rgba(0,0,0,.032) 3px 4px,transparent 4px 6px),
+      linear-gradient(90deg,rgba(0,0,0,.58),rgba(255,255,255,.52) 1.6%,transparent 5%,
+        rgba(255,255,255,.17) 16%,transparent 30%,rgba(0,0,0,.11) 52%,
+        rgba(255,255,255,.14) 76%,transparent 93%,rgba(255,255,255,.48) 98.2%,rgba(0,0,0,.62)),
+      linear-gradient(180deg,transparent 0 45.9cqw,rgba(0,0,0,.78) 46.3cqw 46.9cqw,
+        rgba(255,255,255,.72) 47.2cqw 47.7cqw,transparent 48.2cqw),
+      linear-gradient(180deg,var(--f0) 0%,var(--f1) 14%,var(--f2) 34%,var(--f1) 52%,
+        var(--f2) 72%,var(--f3) 90%,var(--f2) 100%);
+    box-shadow:inset 0 0 0 .55cqw rgba(0,0,0,.62),
+      inset 0 1.2cqw 1.8cqw rgba(255,255,255,.55),
+      inset 0 -1.8cqw 2.6cqw rgba(0,0,0,.55),
+      inset 1.2cqw 0 1.8cqw rgba(255,255,255,.5),
+      inset -1.2cqw 0 1.8cqw rgba(0,0,0,.45)}
+  body[data-model="chrome"] .screw{
+    background:
+      radial-gradient(circle at 32% 24%,#ffffff 0 12%,rgba(255,255,255,0) 44%),
+      conic-gradient(from 212deg,var(--m-hi) 0deg 18deg,var(--m-deep) 30deg 52deg,
+        var(--m-light) 66deg 110deg,var(--m-deep) 124deg 144deg,var(--m-hi) 156deg 176deg,
+        var(--m-mid) 190deg 236deg,var(--m-deep) 250deg 272deg,var(--m-light) 286deg 330deg,
+        var(--m-dark) 344deg 360deg);
+    box-shadow:inset 0 -.4cqw .7cqw rgba(0,0,0,.7),0 .3cqw .6cqw rgba(255,255,255,.45),
+      0 0 0 .3cqw rgba(0,0,0,.55)}
+  body[data-model="chrome"] #screen{
+    box-shadow:inset 0 0 0 .7cqw var(--scr-bezel),inset 0 1.2cqw 2.6cqw rgba(0,0,0,.8),
+      inset 0 -1cqw 2.4cqw rgba(70,150,255,.35),
+      0 0 0 .55cqw var(--m-hi),0 0 0 1.05cqw var(--m-deep),0 0 0 1.35cqw var(--m-mid),
+      0 .8cqw 1.5cqw rgba(255,255,255,.45),0 -.5cqw 1.2cqw rgba(0,0,0,.6)}
+  /* outer ring: polished black-and-white chrome, identical on every button */
+  body[data-model="chrome"] .well{
+    background:
+      radial-gradient(circle at 32% 20%,rgba(255,255,255,.95) 0 9%,transparent 32%),
+      radial-gradient(circle at 50% 122%,rgba(0,0,0,.8) 0 36%,transparent 64%),
+      conic-gradient(from 215deg,var(--m-hi) 0deg 18deg,var(--m-deep) 30deg 52deg,
+        var(--m-light) 66deg 110deg,var(--m-deep) 124deg 144deg,var(--m-hi) 156deg 176deg,
+        var(--m-mid) 190deg 236deg,var(--m-deep) 250deg 272deg,var(--m-light) 286deg 330deg,
+        var(--m-dark) 344deg 360deg);
+    box-shadow:0 1.2cqw 2.2cqw rgba(0,0,0,.55),0 -.4cqw 1cqw rgba(255,255,255,.5),
+      0 0 0 .35cqw rgba(0,0,0,.55),
+      inset 0 .7cqw 1.1cqw rgba(255,255,255,.7),inset 0 -1.1cqw 1.7cqw rgba(0,0,0,.65),
+      inset 0 0 0 .4cqw rgba(0,0,0,.4)}
+  /* inner disc: radial-brushed silver, darker toward the rim */
+  body[data-model="chrome"] .metal-btn{inset:10.5%;
+    background:
+      repeating-conic-gradient(from 0deg,rgba(255,255,255,.13) 0deg 1deg,
+        rgba(0,0,0,.06) 1deg 2deg,transparent 2deg 4deg),
+      radial-gradient(circle at 42% 34%,rgba(255,255,255,.95),rgba(255,255,255,.35) 42%,transparent 68%),
+      radial-gradient(circle at 50% 130%,rgba(0,0,0,.72) 0 34%,transparent 60%),
+      conic-gradient(from 215deg,var(--m-hi) 0deg 42deg,var(--m-light) 60deg 112deg,
+        var(--m-hi) 128deg 158deg,var(--f1) 176deg 224deg,var(--m-mid) 242deg 268deg,
+        var(--m-light) 286deg 332deg,var(--m-hi) 348deg 360deg);
+    box-shadow:inset 0 .8cqw 1.4cqw rgba(255,255,255,.6),inset 0 -1.9cqw 2.6cqw rgba(0,0,0,.62),
+      inset 0 0 0 .5cqw rgba(0,0,0,.5),0 .8cqw 1.6cqw rgba(0,0,0,.6)}
+  body[data-model="chrome"] .on .metal-btn{
+    box-shadow:inset 0 .7cqw 1.2cqw rgba(255,255,255,.55),inset 0 -1.6cqw 2.3cqw rgba(0,0,0,.6),
+      inset 0 0 0 .6cqw color-mix(in srgb,var(--c) 82%,transparent),
+      0 0 3cqw color-mix(in srgb,var(--c) 66%,transparent)}
+  body[data-model="chrome"] .on>.well{
+    box-shadow:0 0 4.8cqw color-mix(in srgb,var(--c) 58%,transparent),
+      0 1.2cqw 2.2cqw rgba(0,0,0,.5),0 0 0 .35cqw rgba(0,0,0,.45),
+      inset 0 .7cqw 1.1cqw rgba(255,255,255,.65),inset 0 -1.1cqw 1.7cqw rgba(0,0,0,.55)}
+  body[data-model="chrome"] .snd-icon{color:#1d262e;opacity:.92}
+  body[data-model="chrome"] .sound.on .snd-icon,
+  body[data-model="chrome"] .sound.paused .snd-icon,
+  body[data-model="chrome"] .layer-row.on .snd-icon{color:var(--c)}
+  /* cylindrical chrome pills with the dark band under the lettering */
+  body[data-model="chrome"] .pill{
+    background:radial-gradient(ellipse 90% 130% at 50% -20%,rgba(255,255,255,.92),transparent 55%),
+      linear-gradient(180deg,var(--m-hi) 0 7%,var(--m-light) 22%,var(--f1) 42%,
+        var(--f2) 58%,var(--m-dark) 74%,var(--m-deep) 82%,var(--m-mid) 92%,var(--m-light) 100%);
+    box-shadow:inset 0 .7cqw 1.2cqw rgba(255,255,255,.65),inset 0 -1.2cqw 1.9cqw rgba(0,0,0,.65),
+      inset 0 0 0 .45cqw rgba(0,0,0,.45),0 1cqw 1.8cqw rgba(0,0,0,.5)}
+  body[data-model="chrome"] .fader .thumb{
+    background:linear-gradient(180deg,var(--m-hi) 0 8%,var(--m-light) 26%,var(--f1) 46%,
+      var(--m-dark) 68%,var(--m-deep) 78%,var(--m-mid) 90%,var(--m-light) 100%);
+    box-shadow:inset 0 .6cqw 1cqw rgba(255,255,255,.65),inset 0 -.9cqw 1.4cqw rgba(0,0,0,.65),
+      inset 0 0 0 .4cqw rgba(0,0,0,.5),0 .9cqw 1.6cqw rgba(0,0,0,.55)}
+  body[data-model="chrome"] .hfader .thumb{
+    background:linear-gradient(90deg,var(--m-hi) 0 8%,var(--m-light) 26%,var(--f1) 46%,
+      var(--m-dark) 68%,var(--m-deep) 78%,var(--m-mid) 90%,var(--m-light) 100%);
+    box-shadow:inset .6cqw 0 1cqw rgba(255,255,255,.65),inset -.9cqw 0 1.4cqw rgba(0,0,0,.65),
+      inset 0 0 0 .4cqw rgba(0,0,0,.5),0 .9cqw 1.6cqw rgba(0,0,0,.55)}
+  /* recessed variant tray, dark chrome arrows */
+  body[data-model="chrome"] #variant,
+  body[data-model="chrome"] .layer-row{
+    background:linear-gradient(180deg,rgba(0,0,0,.58),transparent 22%,transparent 78%,rgba(255,255,255,.55)),
+      linear-gradient(100deg,var(--f3),var(--f2) 30%,var(--f1) 50%,var(--f2) 70%,var(--f3));
+    box-shadow:inset 0 1cqw 2cqw rgba(0,0,0,.68),inset 0 -.8cqw 1.4cqw rgba(255,255,255,.5),
+      inset 0 0 0 .45cqw rgba(0,0,0,.42),0 .6cqw 1.2cqw rgba(255,255,255,.35)}
+  body[data-model="chrome"] .var-arrow,
+  body[data-model="chrome"] .layer-btn-sm{
+    background:
+      repeating-conic-gradient(from 0deg,rgba(255,255,255,.13) 0deg 1deg,
+        rgba(0,0,0,.06) 1deg 2deg,transparent 2deg 4deg),
+      radial-gradient(circle at 40% 32%,rgba(255,255,255,.95),rgba(255,255,255,.3) 44%,transparent 68%),
+      radial-gradient(circle at 50% 128%,rgba(0,0,0,.72) 0 34%,transparent 60%),
+      conic-gradient(from 215deg,var(--m-hi) 0deg 42deg,var(--m-light) 60deg 112deg,
+        var(--m-hi) 128deg 158deg,var(--f1) 176deg 224deg,var(--m-mid) 242deg 268deg,
+        var(--m-light) 286deg 332deg,var(--m-hi) 348deg 360deg);
+    box-shadow:inset 0 .7cqw 1.2cqw rgba(255,255,255,.6),inset 0 -1.5cqw 2.1cqw rgba(0,0,0,.62),
+      inset 0 0 0 .45cqw rgba(0,0,0,.5),0 .9cqw 1.7cqw rgba(0,0,0,.55)}
+  /* dial: dark knurl, radial-brushed face */
+  body[data-model="chrome"] #dial-rot{
+    background:repeating-conic-gradient(from 0deg,var(--m-hi) 0deg 2deg,#000000 2deg 5deg,
+      var(--m-mid) 5deg 7deg,var(--m-deep) 7deg 9deg,var(--m-light) 9deg 11deg,#000000 11deg 12deg);
+    box-shadow:inset 0 1cqw 1.8cqw rgba(255,255,255,.5),inset 0 -1.8cqw 2.6cqw rgba(0,0,0,.8),
+      0 0 0 .35cqw rgba(0,0,0,.55)}
+  body[data-model="chrome"] #dial-face{
+    background:
+      radial-gradient(circle at 44% 36%,rgba(255,255,255,.9),rgba(255,255,255,.28) 44%,transparent 68%),
+      radial-gradient(circle at 50% 128%,rgba(0,0,0,.72) 0 34%,transparent 60%),
+      conic-gradient(from 215deg,var(--m-hi) 0deg 42deg,var(--m-light) 60deg 112deg,
+        var(--m-hi) 128deg 158deg,var(--f1) 176deg 224deg,var(--m-mid) 242deg 268deg,
+        var(--m-light) 286deg 332deg,var(--m-hi) 348deg 360deg);
+    box-shadow:inset 0 .9cqw 1.6cqw rgba(255,255,255,.6),inset 0 -2cqw 2.8cqw rgba(0,0,0,.68),
+      inset 0 0 0 .5cqw rgba(0,0,0,.5)}
+  body[data-model="chrome"] #dial-face::before{
+    background:
+      repeating-conic-gradient(from 0deg,rgba(255,255,255,.22) 0deg 1.2deg,
+        rgba(0,0,0,.16) 1.2deg 2.4deg,transparent 2.4deg 6deg),
+      conic-gradient(from 18deg,
+        rgba(255,255,255,.5) 0deg 14deg,transparent 26deg 58deg,
+        rgba(0,0,0,.42) 70deg 88deg,transparent 100deg 138deg,
+        rgba(255,255,255,.42) 150deg 164deg,transparent 176deg 214deg,
+        rgba(0,0,0,.38) 226deg 244deg,transparent 256deg 298deg,
+        rgba(255,255,255,.34) 310deg 322deg,transparent 334deg 360deg)}
+  body[data-model="chrome"] #dial-face::after{
+    background:radial-gradient(circle at 36% 26%,#ffffff 0 14%,rgba(255,255,255,0) 46%),
+      linear-gradient(180deg,var(--m-hi) 0 26%,var(--m-light) 48%,var(--m-mid) 72%,var(--m-light) 100%)}
+  /* grille: dark metal, deep black holes, bright lower rim on each hole */
+  body[data-model="chrome"] #grille{
+    background:
+      radial-gradient(circle at 50% 40%,#000000 0 44%,var(--m-deep) 50%,
+        rgba(255,255,255,.92) 56%,transparent 63%),
+      linear-gradient(180deg,var(--f3),var(--f2) 30%,var(--f1) 52%,var(--f3) 82%,var(--f2));
+    background-size:4.6cqw 4.6cqw,100% 100%;background-position:center;
+    box-shadow:inset 0 2.4cqw 3.8cqw rgba(0,0,0,.85),inset 0 -1.5cqw 2.4cqw rgba(255,255,255,.5),
+      inset 1.7cqw 0 3cqw rgba(0,0,0,.55),inset -1.7cqw 0 3cqw rgba(0,0,0,.55),
+      inset 0 0 0 .55cqw rgba(0,0,0,.65),0 .6cqw 1.2cqw rgba(255,255,255,.35)}
 
   /* ================= walnut wood + brass model =================
      Same layout, same features: walnut face, brass frame, bezel, rings,
