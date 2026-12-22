@@ -14,14 +14,14 @@
 <title>Nostalgia</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style-1.css?v=18">
-<link rel="stylesheet" href="style-2.css?v=18">
-<link rel="stylesheet" href="style-3.css?v=18">
-<link rel="stylesheet" href="style-4.css?v=18">
-<link rel="stylesheet" href="style-5.css?v=18">
-<link rel="stylesheet" href="style-6.css?v=18">
-<link rel="stylesheet" href="style-7.css?v=18">
-<link rel="stylesheet" href="style-8.css?v=18">
+<link rel="stylesheet" href="style-1.css?v=19">
+<link rel="stylesheet" href="style-2.css?v=19">
+<link rel="stylesheet" href="style-3.css?v=19">
+<link rel="stylesheet" href="style-4.css?v=19">
+<link rel="stylesheet" href="style-5.css?v=19">
+<link rel="stylesheet" href="style-6.css?v=19">
+<link rel="stylesheet" href="style-7.css?v=19">
+<link rel="stylesheet" href="style-8.css?v=19">
 
 </head>
 <body class="parts" data-face="radio" data-theme="silver" data-screen="dark" data-model="chrome" data-radio-model="chrome" data-tv-model="chrome" data-mac-model="chrome">
@@ -290,11 +290,11 @@
 </main>
 <div id="shade"></div>
 
-<script src="embedded-audio-1.js?v=18"></script>
-<script src="embedded-audio-2.js?v=18"></script>
-<script src="embedded-audio-3.js?v=18"></script>
-<script src="app-1.js?v=18"></script>
-<script src="app-2.js?v=18"></script>
+<script src="embedded-audio-1.js?v=19"></script>
+<script src="embedded-audio-2.js?v=19"></script>
+<script src="embedded-audio-3.js?v=19"></script>
+<script src="app-1.js?v=19"></script>
+<script src="app-2.js?v=19"></script>
 
 <script>
 (function(){
@@ -303,23 +303,23 @@
     var h=location.hostname;
     if(!(h.slice(-10)===".github.io"||h==="localhost"||h==="127.0.0.1"))return;
     window.addEventListener("load",function(){
-      try{navigator.serviceWorker.register("sw.js?v=18",{updateViaCache:"none"}).catch(function(){});}catch(e){}
+      try{navigator.serviceWorker.register("sw.js?v=19",{updateViaCache:"none"}).catch(function(){});}catch(e){}
     });
   }catch(e){}
 })();
 </script>
 <script>window.__A=window.__A||{};(function(){var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,"src");if(d&&d.set){Object.defineProperty(HTMLImageElement.prototype,"src",{get:d.get,set:function(v){d.set.call(this,(window.__A&&__A[v])||v);},configurable:true});}})();</script>
-<script src="assets-map-1.js?v=18"></script>
-<script src="assets-map-2.js?v=18"></script>
-<script src="assets-map-3.js?v=18"></script>
-<script src="assets-map-4.js?v=18"></script>
-<script src="assets-map-5.js?v=18"></script>
-<script src="assets-map-6.js?v=18"></script>
-<script src="assets-map-7.js?v=18"></script>
-<script src="assets-map-8.js?v=18"></script>
-<script src="assets-map-9.js?v=18"></script>
-<script src="assets-map-10.js?v=18"></script>
-<script src="assets-map-11.js?v=18"></script>
+<script src="assets-map-1.js?v=19"></script>
+<script src="assets-map-2.js?v=19"></script>
+<script src="assets-map-3.js?v=19"></script>
+<script src="assets-map-4.js?v=19"></script>
+<script src="assets-map-5.js?v=19"></script>
+<script src="assets-map-6.js?v=19"></script>
+<script src="assets-map-7.js?v=19"></script>
+<script src="assets-map-8.js?v=19"></script>
+<script src="assets-map-9.js?v=19"></script>
+<script src="assets-map-10.js?v=19"></script>
+<script src="assets-map-11.js?v=19"></script>
 <script>
 /* ================= Nostalgia radio face ================= */
 (function(){
@@ -1886,17 +1886,16 @@ function mount(root, opts) {
   function btn(label, fn) { var b = el('button', '', esc(label)); b.type = 'button'; b.addEventListener('click', fn); return b; }
 
   /* ================= INTERNET =================
-     Real browsing inside the Mac. Web search loads in the frame
-     (Bing by default and Google both allow framing; Google often
-     shows an EU consent wall in a little screen, so it is not the
-     default). Wikipedia pages refuse framing, so Wikipedia is read
-     natively here through its API: search results with extracts,
-     tap one and the article opens in the Mac reader. Every search
-     also lists those Wikipedia results above the frame, so there is
-     always something real to tap. "Open" is a real link to the
-     current page/search in a full tab. */
+     Real browsing inside the Mac. Google is the default search and
+     loads in the frame filling the whole window under the toolbar —
+     no results strip or note squeezing it into the bottom half.
+     Wikipedia pages refuse framing, so Wikipedia (picked in the
+     engine menu) is read natively here through its API: search
+     results with extracts, tap one and the article opens in the
+     Mac reader. "Open" is a real link to the current page/search
+     in a full tab. */
   function appInternet() {
-    var win = makeWin('internet', 'Internet', .92, .88); if (win._built) return; win._built = 1;
+    var win = makeWin('internet', 'Internet', 1, 1); if (win._built) return; win._built = 1;
     var wrap = el('div', 'nmac-fill'); win._body.appendChild(wrap);
     var barEl = el('form', 'nmac-toolbar'); wrap.appendChild(barEl);
     var back = btn('\u25c0', function () { goBack(); });
@@ -1908,11 +1907,11 @@ function mount(root, opts) {
     addr.setAttribute('enterkeyhint', 'search'); addr.autocomplete = 'off';
     addr.setAttribute('autocapitalize', 'none'); addr.spellcheck = false;
     var engine = el('select');
-    engine.innerHTML = '<option value="bing">Bing</option><option value="google">Google</option><option value="wiki">Wikipedia</option>';
+    engine.innerHTML = '<option value="google">Google</option><option value="bing">Bing</option><option value="wiki">Wikipedia</option>';
     engine.setAttribute('aria-label', 'Search engine');
     var go = el('button', '', 'Go'); go.type = 'submit';
     var openTab = el('a', 'nmac-btn', 'Open \u2197');
-    openTab.target = '_blank'; openTab.rel = 'noopener'; openTab.href = 'https://www.bing.com';
+    openTab.target = '_blank'; openTab.rel = 'noopener'; openTab.href = 'https://www.google.com';
     barEl.append(back, fwd, addr, engine, go, openTab);
     var note = el('div', 'nmac-note'); wrap.appendChild(note);
     var results = el('div', 'nmac-results'); results.style.display = 'none'; wrap.appendChild(results);
@@ -1997,7 +1996,7 @@ function mount(root, opts) {
           if (myToken !== token) return;
           var pages = d.query && d.query.pages ? Object.values(d.query.pages) : [];
           pages.sort(function (a, b) { return (a.index || 0) - (b.index || 0); });
-          if (!pages.length) { results.innerHTML = '<div class="nmac-result"><div><b>No Wikipedia results</b><small>Web results are in the frame below.</small></div></div>'; return; }
+          if (!pages.length) { results.innerHTML = '<div class="nmac-result"><div><b>No Wikipedia results</b><small>Try Google in the little menu above.</small></div></div>'; return; }
           results.innerHTML = '';
           pages.forEach(function (pg) {
             var row = el('div', 'nmac-result');
@@ -2011,20 +2010,21 @@ function mount(root, opts) {
         })
         .catch(function () {
           if (myToken !== token) return;
-          results.innerHTML = '<div class="nmac-result"><div><b>Wikipedia search unreachable</b><small>Web results are in the frame below, or use Open.</small></div></div>';
+          results.innerHTML = '<div class="nmac-result"><div><b>Wikipedia search unreachable</b><small>Try Google in the little menu above, or use Open.</small></div></div>';
         });
     }
-    /* every view fills the window: a framed page takes all the room
-       under the toolbar, a Wikipedia list or article takes it all
-       too — never a results strip over a blank white half */
+    /* every view fills the window: a framed page (Google included)
+       takes all the room under the toolbar — no note, no Wikipedia
+       strip and no status bar squeezing it — and a Wikipedia list
+       or article takes it all too */
     function render(v) {
       var myToken = ++token;
       reader.style.display = 'none';
       results.classList.remove('fill'); results.style.display = 'none';
-      grow.style.display = ''; frame.style.display = ''; note.style.display = '';
+      grow.style.display = ''; frame.style.display = ''; note.style.display = ''; st.style.display = '';
       if (v.type === 'home') {
-        current = ''; addr.value = ''; openTab.href = 'https://www.bing.com';
-        note.innerHTML = 'Search the web right here, or type an address like <b>rte.ie</b>. Wikipedia results appear below \u2014 tap one to read it in the Mac.';
+        current = ''; addr.value = ''; openTab.href = 'https://www.google.com';
+        note.innerHTML = 'Search Google right here, or type an address like <b>rte.ie</b>. Pick <b>Wikipedia</b> in the little menu to read articles in the Mac.';
         programmatic++; frameDepth = 0; frameFwd = 0; pendingInternal = null;
         frame.removeAttribute('src');
         frame.srcdoc = '<body style="font-family:Geneva,Verdana,sans-serif;margin:16px;color:#000">' +
@@ -2037,11 +2037,10 @@ function mount(root, opts) {
         current = v.url; addr.value = v.addrText || v.url;
         if (v.engine) engine.value = v.engine;
         openTab.href = v.url; setFrame(v.url);
+        /* Google (or any page) gets the full window: hide the note
+           and status bar so nothing eats into its height */
+        note.style.display = 'none'; st.style.display = 'none';
         st.textContent = 'Loading ' + v.url.replace(/^https?:\/\//, '').slice(0, 60) + '\u2026';
-        if (v.query) {
-          note.innerHTML = 'Web results below for <b>' + esc(v.query) + '</b>. Wikipedia matches:';
-          wikiResults(v.query, myToken);
-        } else note.style.display = 'none';
       } else if (v.type === 'wikiSearch') {
         current = ''; addr.value = v.query; engine.value = 'wiki';
         openTab.href = 'https://en.wikipedia.org/w/index.php?search=' + encodeURIComponent(v.query);
