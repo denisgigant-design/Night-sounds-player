@@ -14,14 +14,14 @@
 <title>Nostalgia</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style-1.css?v=19">
-<link rel="stylesheet" href="style-2.css?v=19">
-<link rel="stylesheet" href="style-3.css?v=19">
-<link rel="stylesheet" href="style-4.css?v=19">
-<link rel="stylesheet" href="style-5.css?v=19">
-<link rel="stylesheet" href="style-6.css?v=19">
-<link rel="stylesheet" href="style-7.css?v=19">
-<link rel="stylesheet" href="style-8.css?v=19">
+<link rel="stylesheet" href="style-1.css?v=20">
+<link rel="stylesheet" href="style-2.css?v=20">
+<link rel="stylesheet" href="style-3.css?v=20">
+<link rel="stylesheet" href="style-4.css?v=20">
+<link rel="stylesheet" href="style-5.css?v=20">
+<link rel="stylesheet" href="style-6.css?v=20">
+<link rel="stylesheet" href="style-7.css?v=20">
+<link rel="stylesheet" href="style-8.css?v=20">
 
 </head>
 <body class="parts" data-face="radio" data-theme="silver" data-screen="dark" data-model="chrome" data-radio-model="chrome" data-tv-model="chrome" data-mac-model="chrome">
@@ -290,11 +290,11 @@
 </main>
 <div id="shade"></div>
 
-<script src="embedded-audio-1.js?v=19"></script>
-<script src="embedded-audio-2.js?v=19"></script>
-<script src="embedded-audio-3.js?v=19"></script>
-<script src="app-1.js?v=19"></script>
-<script src="app-2.js?v=19"></script>
+<script src="embedded-audio-1.js?v=20"></script>
+<script src="embedded-audio-2.js?v=20"></script>
+<script src="embedded-audio-3.js?v=20"></script>
+<script src="app-1.js?v=20"></script>
+<script src="app-2.js?v=20"></script>
 
 <script>
 (function(){
@@ -303,23 +303,27 @@
     var h=location.hostname;
     if(!(h.slice(-10)===".github.io"||h==="localhost"||h==="127.0.0.1"))return;
     window.addEventListener("load",function(){
-      try{navigator.serviceWorker.register("sw.js?v=19",{updateViaCache:"none"}).catch(function(){});}catch(e){}
+      try{navigator.serviceWorker.register("sw.js?v=20",{updateViaCache:"none"}).catch(function(){});}catch(e){}
     });
   }catch(e){}
 })();
 </script>
-<script>window.__A=window.__A||{};(function(){var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,"src");if(d&&d.set){Object.defineProperty(HTMLImageElement.prototype,"src",{get:d.get,set:function(v){d.set.call(this,(window.__A&&__A[v])||v);},configurable:true});}})();</script>
-<script src="assets-map-1.js?v=19"></script>
-<script src="assets-map-2.js?v=19"></script>
-<script src="assets-map-3.js?v=19"></script>
-<script src="assets-map-4.js?v=19"></script>
-<script src="assets-map-5.js?v=19"></script>
-<script src="assets-map-6.js?v=19"></script>
-<script src="assets-map-7.js?v=19"></script>
-<script src="assets-map-8.js?v=19"></script>
-<script src="assets-map-9.js?v=19"></script>
-<script src="assets-map-10.js?v=19"></script>
-<script src="assets-map-11.js?v=19"></script>
+<script>window.__A=window.__A||{};(function(){var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,"src");if(d&&d.set){Object.defineProperty(HTMLImageElement.prototype,"src",{get:d.get,set:function(v){d.set.call(this,(window.__A&&__A[v])||v);},configurable:true});}
+function fixImg(img){var s=img.getAttribute&&img.getAttribute("src");if(s&&window.__A&&__A[s]){img.src=s;}}
+function scan(root){if(root.querySelectorAll){root.querySelectorAll('img[src^="assets/"]').forEach(fixImg);}}
+document.addEventListener("DOMContentLoaded",function(){scan(document);
+new MutationObserver(function(muts){muts.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType===1){if(n.tagName==="IMG")fixImg(n);scan(n);}});});}).observe(document.body,{childList:true,subtree:true});});})();</script>
+<script src="assets-map-1.js?v=20"></script>
+<script src="assets-map-2.js?v=20"></script>
+<script src="assets-map-3.js?v=20"></script>
+<script src="assets-map-4.js?v=20"></script>
+<script src="assets-map-5.js?v=20"></script>
+<script src="assets-map-6.js?v=20"></script>
+<script src="assets-map-7.js?v=20"></script>
+<script src="assets-map-8.js?v=20"></script>
+<script src="assets-map-9.js?v=20"></script>
+<script src="assets-map-10.js?v=20"></script>
+<script src="assets-map-11.js?v=20"></script>
 <script>
 /* ================= Nostalgia radio face ================= */
 (function(){
@@ -1665,7 +1669,9 @@ function download(name, href) { var a = el('a'); a.href = href; a.download = nam
 /* ---- little B&W line icons (inline SVG, no assets needed) ---- */
 function icon(kind) {
   var file = kind === 'trashFull' ? 'trash-full' : kind;
-  return '<img src="assets/mac-icon-' + file + '.png" alt="" draggable="false">';
+  var key = 'assets/mac-icon-' + file + '.png';
+    var src = (window.__A && window.__A[key]) || key;
+    return '<img src="' + src + '" alt="" draggable="false">';
 }
 
 /* ---- radio stations: same ten as the Nostalgia radio face ---- */

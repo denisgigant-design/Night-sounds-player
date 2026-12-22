@@ -1171,3 +1171,20 @@ s's approved carved-lines full panel with
   #mac-os.nmac{min-height:0;height:100%}
   .nmac-stage{position:absolute;left:0;top:0;width:512px;height:457px;
     transform-origin:0 0;overflow:hidden;background:#fff}
+
+/* v20 mobile fixes (Dennis, 2026-12-22): marble cassette-radio speaker
+   panel sat too low on the phone, and the station glow lines were
+   compressed/offset from the carved lines (glow box kept the old
+   883/257 grille aspect while the panel is 1200/498). Panel raised
+   higher; grille and glow given identical left/top/width/aspect and
+   the mask forced to fill the glow box exactly, so the green lines
+   sit inside the carved grooves. Bottom docks flat transparent. */
+body[data-radio-model="marble"] #r-grille,body[data-radio-model="marble"] #r-grille-glow{
+  top:76.8%;left:12.6%;width:74.6%;height:auto;aspect-ratio:1200/498 }
+body[data-radio-model="marble"] #r-grille-glow::before,
+body[data-radio-model="marble"] #r-grille-glow::after{
+  -webkit-mask-size:100% 100%;mask-size:100% 100%;
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  -webkit-mask-position:0 0;mask-position:0 0 }
+#station-pill,#tv-pill,#mac-pill{background:transparent;border-color:transparent;
+  backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none }
